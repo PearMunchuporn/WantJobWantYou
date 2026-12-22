@@ -1,37 +1,28 @@
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
-from app.schemas import AtsResult
-from app.services.parser import extract_text
+from fastapi import APIRouter, Depends, HTTPException
+from app.clients import get_job, get_resume_pdf
+from app.db import get_result, save_result
+from app.schemas import AtsResult, CheckIn
+from app.security import CurrentUser, get_current_user
 from app.services.ats import ats_check
-from app.db import save_result, get_result
+from app.services.parser import extract_text
 
 router = APIRouter(prefix="/ats", tags=["ats"])
 
-MAX_SIZE = 5 * 1024 * 1024
-FAKE_USER = "test-user"
-
 @router.post("/check", response_model=AtsResult)
-def check(
-    file: UploadFile = File(...),
-    job_id: str = Form(...),
-    requirements: str = Form(...),
-    nice_to_have: str = Form(""),
-):
-    name = file.filename or ""
-    if not name.lower().endswith(".pdf"):
-        raise HTTPException(400, "Only PDF files are allowed")
-    data = file.file.read()
-    if len(data) > MAX_SIZE:
-        raise HTTPException(413, "File is larger than 5 MB")
-    text = extract_text(data, name)
+def check(body: CheckIn, user: CurrentUser = Depends(get_current_user)):
+    job = get_job(body.job_id)
+    pdf = get_resume_pdf(body.resume_id, user.token)
+    text = extract_text(pdf, "resume.pdf")
     if not text.strip():
-        raise HTTPException(422, "Could not read any text from this file")
-    result = {"job_id": job_id, **ats_check(text, requirements, nice_to_have)}
-    save_result(FAKE_USER, result)
+        raise HTTPException(422, "Could not read any text from this resume")
+    scores = ats_check(text, job["requirements"], job["nice_to_have"])
+    result = {"job_id": str(body.job_id), **scores}
+    save_result(user.id, result)
     return result
 
 @router.get("/result/{job_id}", response_model=AtsResult)
-def result(job_id: str):
-    found = get_result(FAKE_USER, job_id)
-    if not found:
+def result(job_id: int, user: CurrentUser = Depends(get_current_user)):
+    saved = get_result(user.id, str(job_id))
+    if not saved:
         raise HTTPException(404, "No ATS result for this job yet")
-    return found
+    return saved

@@ -1,5 +1,9 @@
 from pydantic import BaseModel
 
+class CheckIn(BaseModel):
+    resume_id: int
+    job_id: int
+
 class SkillResult(BaseModel):
     matched: list[str]
     missing: list[str]

@@ -10,3 +10,5 @@ sentence-transformers
 pymongo
 python-dotenv
 email-validator
+pyjwt
+httpx
