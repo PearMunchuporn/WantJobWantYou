@@ -1,0 +1,14 @@
+from pydantic import BaseModel
+
+class SkillResult(BaseModel):
+    matched: list[str]
+    missing: list[str]
+
+class AtsResult(BaseModel):
+    job_id: str
+    score: int
+    skill_score: int
+    semantic_score: int
+    required: SkillResult
+    nice_to_have: SkillResult
+    maybe: list[str] = []
