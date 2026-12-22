@@ -1,5 +1,12 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 fastapi
 uvicorn[standard]
+python-multipart
 pdfplumber
 python-docx
 spacy
+torch
+sentence-transformers
+pymongo
+python-dotenv
+email-validator
