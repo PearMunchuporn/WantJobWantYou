@@ -2,12 +2,14 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app import models
 from app.db import Base, create_database, engine
+from app.migrate import add_email_verified
 from app.routers import auth
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_database()
     Base.metadata.create_all(engine)
+    add_email_verified()
     yield
 
 app = FastAPI(title="Auth Service", lifespan=lifespan)

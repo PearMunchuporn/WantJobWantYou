@@ -1,3 +1,4 @@
+import random
 from datetime import datetime, timedelta, timezone
 from app.db import SessionLocal
 from app.models import Company, Job, JobQuestion
@@ -15,29 +16,33 @@ COMPANIES = [
     ("JJJ", "Chonburi", "We build internal systems for factories."),
 ]
 
-BENEFITS = {
-    "standard": [
-        "Social security and group health insurance",
-        "Annual bonus based on performance",
-        "10 days of annual leave",
-    ],
-    "flexible": [
-        "Flexible working hours",
-        "Group health insurance",
-        "Yearly budget for courses and books",
-        "12 days of annual leave",
-    ],
-    "plus": [
-        "Provident fund",
-        "Health and dental insurance",
-        "Annual bonus based on performance",
-        "15 days of annual leave",
-        "Laptop of your choice",
-    ],
-}
+BENEFITS = [
+    "Group health insurance",
+    "Provident fund",
+    "Bonus",
+    "Free snacks",
+    "Outing",
+    "Birthday leave",
+    "Birthday gift",
+    "Uniform",
+    "Health check",
+]
+
+def random_benefits() -> dict[str, list[str]]:
+    names = [company[0] for company in COMPANIES]
+    no_benefits, macbook = random.sample(names, 2)
+    result = {}
+    for name in names:
+        if name == no_benefits:
+            result[name] = []
+            continue
+        chosen = random.sample(BENEFITS, random.randint(2, 7))
+        result[name] = [benefit for benefit in BENEFITS if benefit in chosen]
+    result[macbook].append("MacBook")
+    return result
 
 ONSITE = ("Can you work onsite at this location?", "yes_no", ["Yes", "No"], ["Yes"])
-START = ("When can you start?", "single", ["Immediately", "Within 30 days", "Within 60 days", "More than 60 days"], None)
+START = ("When can you start?", "single", ["Immediately", "1 Week", "2 Weeks", "Within 30 days", "Within 60 days", "More than 60 days"], None)
 ENGLISH = ("How well do you communicate in English?", "single", ["Basic", "Conversational", "Professional", "Fluent"], ["Professional", "Fluent"])
 
 JOBS = [
@@ -49,7 +54,6 @@ JOBS = [
         "work_type": "Hybrid",
         "location": "Khon Kaen Innovation Centre, Khon Kaen",
         "salary": (45000, 70000),
-        "benefits": "flexible",
         "summary": "You will build and improve the Python applications behind our products, working with teams from across the company.",
         "responsibilities": [
             "Work with other teams to understand business needs and turn them into technical solutions",
@@ -83,7 +87,6 @@ JOBS = [
         "work_type": "Hybrid",
         "location": "MRT Phra Ram 9, Bangkok",
         "salary": (60000, 95000),
-        "benefits": "plus",
         "summary": "You will design AI features for real business problems and take them from a first idea to production.",
         "responsibilities": [
             "Build and improve AI features used by our customers",
@@ -118,7 +121,6 @@ JOBS = [
         "work_type": "Hybrid",
         "location": "BTS Asok, Bangkok",
         "salary": (80000, 120000),
-        "benefits": "plus",
         "summary": "You will lead features from the database to the user interface and help junior developers grow.",
         "responsibilities": [
             "Design and build complete features for our web products",
@@ -148,7 +150,6 @@ JOBS = [
         "work_type": "Remote",
         "location": "Remote in Thailand",
         "salary": (90000, 140000),
-        "benefits": "flexible",
         "summary": "You will own the data platform that our analysts and product teams depend on every day.",
         "responsibilities": [
             "Design and maintain pipelines that collect and transform large amounts of data",
@@ -180,7 +181,6 @@ JOBS = [
         "work_type": "Hybrid",
         "location": "MRT Silom, Bangkok",
         "salary": (90000, 130000),
-        "benefits": "plus",
         "summary": "You will build the backend of our payment products together with an international team.",
         "responsibilities": [
             "Design and develop backend services for payment products",
@@ -216,7 +216,6 @@ JOBS = [
         "work_type": "Onsite",
         "location": "BTS Sala Daeng, Bangkok",
         "salary": (65000, 95000),
-        "benefits": "standard",
         "summary": "You will plan and automate testing for the financial systems our customers rely on.",
         "responsibilities": [
             "Create test cases, test data and test reports",
@@ -248,7 +247,6 @@ JOBS = [
         "work_type": "Onsite",
         "location": "Nimman Road, Chiang Mai",
         "salary": (28000, 42000),
-        "benefits": "standard",
         "summary": "You will help run our servers and make software releases faster and safer.",
         "responsibilities": [
             "Set up and maintain Linux and Windows servers",
@@ -282,7 +280,6 @@ JOBS = [
         "work_type": "Remote",
         "location": "Remote in Thailand",
         "salary": (55000, 85000),
-        "benefits": "flexible",
         "summary": "You will build the pages our buyers and sellers use every day, and care about every detail of how they feel to use.",
         "responsibilities": [
             "Build fast and responsive pages for buyers and sellers",
@@ -310,7 +307,7 @@ JOBS = [
             START,
         ],
     },
-    {
+        {
         "company": "GGG",
         "title": "Junior Software Developer",
         "position": "Full Stack",
@@ -318,7 +315,6 @@ JOBS = [
         "work_type": "Onsite",
         "location": "MRT Nonthaburi Civic Center, Nonthaburi",
         "salary": (25000, 38000),
-        "benefits": "standard",
         "summary": "You will build new features for our clinic systems with support from senior developers.",
         "responsibilities": [
             "Develop front-end and back-end features for our clinic systems",
@@ -346,7 +342,6 @@ JOBS = [
         "work_type": "Onsite",
         "location": "MRT Sukhumvit, Bangkok",
         "salary": None,
-        "benefits": "plus",
         "summary": "You will develop and improve the core Java systems used by our insurance customers.",
         "responsibilities": [
             "Develop and maintain web applications with Java and Spring Boot",
@@ -377,7 +372,6 @@ JOBS = [
         "work_type": "Hybrid",
         "location": "BTS Samrong, Samut Prakan",
         "salary": (28000, 45000),
-        "benefits": "standard",
         "summary": "You will help build the services that track our deliveries, and grow your Java skills on the job.",
         "responsibilities": [
             "Develop and maintain Java services",
@@ -405,7 +399,6 @@ JOBS = [
         "work_type": "Remote",
         "location": "Remote in Thailand",
         "salary": (55000, 85000),
-        "benefits": "flexible",
         "summary": "You will build our booking platform with Go on the backend and a modern web frontend.",
         "responsibilities": [
             "Build backend services in Go and connect them to our web app",
@@ -441,7 +434,6 @@ JOBS = [
         "work_type": "Onsite",
         "location": "Amata City, Chonburi",
         "salary": (40000, 65000),
-        "benefits": "standard",
         "summary": "You will develop the internal systems our factory customers use and connect them to other software.",
         "responsibilities": [
             "Develop web applications for factory teams",
@@ -470,7 +462,6 @@ JOBS = [
         "work_type": "Onsite",
         "location": "Laem Chabang, Chonburi",
         "salary": (25000, 40000),
-        "benefits": "standard",
         "summary": "You will develop and support .NET systems that keep our customers' factories running.",
         "responsibilities": [
             "Develop and maintain business systems with .NET and C#",
@@ -498,7 +489,6 @@ JOBS = [
         "work_type": "Hybrid",
         "location": "BTS Phrom Phong, Bangkok",
         "salary": (45000, 75000),
-        "benefits": "flexible",
         "summary": "You will build and integrate cloud-based web applications for our retail customers.",
         "responsibilities": [
             "Develop web applications from design to release",
@@ -533,7 +523,6 @@ JOBS = [
         "job_type": "Contract",
         "location": "BTS Bearing, Samut Prakan",
         "salary": None,
-        "benefits": "standard",
         "summary": "You will develop new features and support the applications our delivery teams use every day.",
         "responsibilities": [
             "Develop and deploy features for our delivery applications",
@@ -570,6 +559,7 @@ def seed() -> None:
         companies = {n: Company(name=n, location=l, about=a) for n, l, a in COMPANIES}
         db.add_all(companies.values())
         db.flush()
+        company_benefits = random_benefits()
         now = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
         for index, info in enumerate(JOBS):
             salary = info["salary"] or (None, None)
@@ -587,7 +577,7 @@ def seed() -> None:
                 responsibilities=bullets(info["responsibilities"]),
                 requirements=bullets(info["requirements"]),
                 nice_to_have=bullets(info["nice"]),
-                benefits=bullets(BENEFITS[info["benefits"]]),
+                benefits=bullets(company_benefits[info["company"]]),
                 created_at=now - timedelta(days=index, hours=index),
             )
             for order, (text, kind, options, answer) in enumerate(info["questions"], start=1):

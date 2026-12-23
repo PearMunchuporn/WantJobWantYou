@@ -1,7 +1,20 @@
+import threading
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from app import consumer
 
-app = FastAPI(title="Notification Service")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    worker = threading.Thread(target=consumer.run, daemon=True)
+    app.state.worker = worker
+    worker.start()
+    yield
+    consumer.stop.set()
+    worker.join(timeout=5)
+
+app = FastAPI(title="Notification Service", lifespan=lifespan)
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "notification"}
+    status = "ok" if app.state.worker.is_alive() else "stopped"
+    return {"status": status, "service": "notification"}
