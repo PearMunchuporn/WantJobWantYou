@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from app import models
 from app.db import Base, create_database, engine
 from app.migrate import add_email_verified
-from app.routers import auth
+from app.routers import auth, terms
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -14,6 +14,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Auth Service", lifespan=lifespan)
 app.include_router(auth.router)
+app.include_router(terms.router)
 
 @app.get("/health")
 def health():
