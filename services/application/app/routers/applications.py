@@ -125,6 +125,6 @@ def withdraw(
     )
     db.commit()
     if result.rowcount == 0:
-        raise HTTPException(409, "The company has already viewed this application")
+        raise HTTPException(409, "You cannot withdraw aplication becuase your application has been viewed by company")
     db.refresh(application)
     return application
