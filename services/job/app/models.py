@@ -21,6 +21,8 @@ class Job(Base):
     work_type: Mapped[str] = mapped_column(String(20))
     job_type: Mapped[str] = mapped_column(String(20))
     location: Mapped[str] = mapped_column(String(150))
+    province: Mapped[str | None] = mapped_column(String(50), index=True)
+    train_station: Mapped[str | None] = mapped_column(String(80))
     salary_min: Mapped[int | None]
     salary_max: Mapped[int | None]
     description: Mapped[str] = mapped_column(Text)
@@ -54,3 +56,9 @@ class SavedJob(Base):
     user_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), primary_key=True)
     saved_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+class ViewedJob(Base):
+    __tablename__ = "viewed_jobs"
+    user_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), primary_key=True)
+    viewed_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

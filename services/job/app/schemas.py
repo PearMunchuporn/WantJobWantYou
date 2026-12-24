@@ -25,6 +25,8 @@ class JobCard(BaseModel):
     work_type: str
     job_type: str
     location: str
+    province: str | None
+    train_station: str | None
     salary_min: int | None
     salary_max: int | None
     status: str
@@ -41,6 +43,11 @@ class JobDetail(JobCard):
 
 class JobPage(BaseModel):
     total: int
+    undisclosed: int
     page: int
     size: int
     items: list[JobCard]
+
+class MyJobs(BaseModel):
+    saved: list[int]
+    viewed: list[int]

@@ -1,6 +1,6 @@
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import or_
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models import Company, Job
@@ -17,18 +17,21 @@ SORTS = {
 def search_jobs(
     q: str = Query("", max_length=100),
     position: str = Query("", max_length=50),
-    location: str = Query("", max_length=100),
     level: Literal["Junior", "Mid", "Senior"] | None = None,
-    work_type: Literal["Onsite", "Hybrid", "Remote"] | None = None,
-    job_type: Literal["Full-time", "Part-time", "Contract", "Internship"] | None = None,
+    job_type: list[Literal["Full-time", "Part-time", "Contract", "Internship"]] = Query([]),
+    work_type: list[Literal["Onsite", "Hybrid", "Remote"]] = Query([]),
+    province: list[str] = Query([], max_length=77),
+    near_station: bool = False,
     salary_min: int | None = Query(None, ge=0),
     salary_max: int | None = Query(None, ge=0),
+    include_undisclosed: bool = True,
     sort: Literal["newest", "salary"] = "newest",
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=50),
     db: Session = Depends(get_db),
 ):
     query = db.query(Job).join(Job.company).filter(Job.status == "open")
+    order = SORTS[sort]
     word = q.strip()
     if word:
         query = query.filter(or_(
@@ -40,21 +43,32 @@ def search_jobs(
         ))
     if position:
         query = query.filter(Job.position == position)
-    if location.strip():
-        query = query.filter(Job.location.icontains(location.strip(), autoescape=True))
     if level:
         query = query.filter(Job.level == level)
-    if work_type:
-        query = query.filter(Job.work_type == work_type)
     if job_type:
-        query = query.filter(Job.job_type == job_type)
+        query = query.filter(Job.job_type.in_(job_type))
+    if work_type:
+        query = query.filter(Job.work_type.in_(work_type))
+    if province:
+        query = query.filter(or_(Job.province.in_(province), Job.work_type == "Remote"))
+    if near_station:
+        query = query.filter(Job.train_station.is_not(None))
+    salary = []
     if salary_min is not None:
-        query = query.filter(Job.salary_max >= salary_min)
+        salary.append(Job.salary_max >= salary_min)
     if salary_max is not None:
-        query = query.filter(Job.salary_min <= salary_max)
+        salary.append(Job.salary_min <= salary_max)
+    undisclosed = 0
+    if salary and include_undisclosed:
+        no_salary = Job.salary_max.is_(None)
+        query = query.filter(or_(and_(*salary), no_salary))
+        order = (no_salary, *order)
+        undisclosed = query.filter(no_salary).count()
+    elif salary:
+        query = query.filter(*salary)
     total = query.count()
-    items = query.order_by(*SORTS[sort]).offset((page - 1) * size).limit(size).all()
-    return {"total": total, "page": page, "size": size, "items": items}
+    items = query.order_by(*order).offset((page - 1) * size).limit(size).all()
+    return {"total": total, "undisclosed": undisclosed, "page": page, "size": size, "items": items}
 
 @router.get("/positions", response_model=list[str])
 def list_positions(db: Session = Depends(get_db)):
