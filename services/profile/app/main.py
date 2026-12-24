@@ -2,18 +2,21 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app import models
 from app.db import Base, create_database, engine
-from app.routers import profile
+from app.migrate import add_info_columns
+from app.routers import info, profile
 from app.storage import ensure_bucket
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_database()
     Base.metadata.create_all(engine)
+    add_info_columns()
     ensure_bucket()
     yield
 
 app = FastAPI(title="Profile Service", lifespan=lifespan)
 app.include_router(profile.router)
+app.include_router(info.router)
 
 @app.get("/health")
 def health():
