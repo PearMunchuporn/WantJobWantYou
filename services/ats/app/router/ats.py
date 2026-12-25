@@ -8,15 +8,23 @@ from app.services.parser import extract_text
 
 router = APIRouter(prefix="/ats", tags=["ats"])
 
+UNREADABLE = "Could not read any text from this resume. Please choose a PDF with real text, not a scan or a photo."
+
+def read_resume(pdf: bytes) -> str:
+    try:
+        text = extract_text(pdf, "resume.pdf")
+    except Exception:
+        raise HTTPException(422, UNREADABLE)
+    if not text.strip():
+        raise HTTPException(422, UNREADABLE)
+    return text
+
 @router.post("/check", response_model=AtsResult)
 def check(body: CheckIn, user: CurrentUser = Depends(get_current_user)):
     job = get_job(body.job_id)
-    pdf = get_resume_pdf(body.resume_id, user.token)
-    text = extract_text(pdf, "resume.pdf")
-    if not text.strip():
-        raise HTTPException(422, "Could not read any text from this resume")
+    text = read_resume(get_resume_pdf(body.resume_id, user.token))
     scores = ats_check(text, job["requirements"], job["nice_to_have"])
-    result = {"job_id": str(body.job_id), **scores}
+    result = {"job_id": str(body.job_id), "resume_id": body.resume_id, **scores}
     save_result(user.id, result)
     return result
 

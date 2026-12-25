@@ -23,6 +23,22 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
-.choose-file button {
-  background:#fff;
+@keyframes slide-down {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+
+.slide-down {
+  grid-template-rows: 1fr;
+  animation: slide-down 0.28s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-down {
+    animation: none;
+  }
 }

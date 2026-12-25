@@ -10,6 +10,7 @@ class SkillResult(BaseModel):
 
 class AtsResult(BaseModel):
     job_id: str
+    resume_id: int | None = None
     score: int
     skill_score: int
     semantic_score: int

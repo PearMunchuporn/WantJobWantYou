@@ -1,11 +1,11 @@
 const SECTIONS = [
   {
     title: "What we store",
-    text: "We will store yoursonal information includings your address, email, password in a hashed form, your fullname, phone number, the resumes you upload, your work experience, your resume scores and your job applications.",
+    text: "We will store your personal information, including your full name, email, country, phone number and address, your password in a hashed form, your work experience, education, certificates, languages and test scores with their files, the resumes you upload, your resume scores, your job applications, the jobs you save or open, and the job filters you choose.",
   },
   {
     title: "Why we store it",
-    text: "To log you in, to compare your resume with a job, and to send your application to the company you choose.",
+    text: "To log you in, to show the jobs you are looking for, to compare your resume with a job, and to send your application to the company you choose.",
   },
   {
     title: "Who can see it",
@@ -13,11 +13,11 @@ const SECTIONS = [
   },
   {
     title: "Emails",
-    text: "We send you codes to verify your email or reset your password, and a message when you apply for a job.",
+    text: "We send you codes to verify or change your email or reset your password, and a message when you apply for a job.",
   },
   {
     title: "Cookies",
-    text: "We use cookies only to keep you logged in.",
+    text: "We use cookies to keep you logged in and to remember the job filters you choose.",
   },
   {
     title: "Your information",

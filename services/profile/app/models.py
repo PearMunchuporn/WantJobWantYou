@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import JSON, DateTime, String, func
+from sqlalchemy import JSON, DateTime, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 from app.db import Base
 
@@ -23,3 +23,4 @@ class Resume(Base):
     filename: Mapped[str] = mapped_column(String(255))
     object_key: Mapped[str] = mapped_column(String(255))
     uploaded_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    hidden: Mapped[bool] = mapped_column(default=False, server_default=text("0"))

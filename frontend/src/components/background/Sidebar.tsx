@@ -55,22 +55,28 @@ export function ProfileSidebar({ children }: { children: React.ReactNode }) {
 
 export function HomeSidebar({ children }: { children: React.ReactNode }) {
   const { status } = useAuth();
+  const pathname = usePathname();
   if (status !== "user") return children;
+  const link = (href: string) => ({
+    href,
+    "aria-current": pathname === href ? ("page" as const) : undefined,
+    className: `${row} ${pathname === href ? "bg-[#fff9c6] font-semibold" : ""}`,
+  });
   return (
     <div className={layout}>
       <nav aria-label="Menu" className={sidebar}>
-        <Link href="/" aria-current="page" className={`${row} bg-[#fff9c6] font-semibold`}>
+        <Link {...link("/")}>
           <Icon path={ICONS.jobs} />
           Jobs Post
         </Link>
-        <span title="Coming soon" className={`${row} text-neutral-500`}>
+        <Link {...link("/applied")}>
           <Icon path={ICONS.applied} />
           Applied Jobs
-        </span>
-        <span title="Coming soon" className={`${row} text-neutral-500`}>
+        </Link>
+        <Link {...link("/saved")}>
           <Icon path={ICONS.saved} />
           Saved Jobs
-        </span>
+        </Link>
       </nav>
       {children}
     </div>

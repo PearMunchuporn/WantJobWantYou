@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { badgesOf, filtersFrom } from "@/lib/jobs";
+import { forgetSavedFilters } from "@/lib/savedFilters";
 import { clearUnsaved, hasUnsaved } from "@/lib/unsaved";
 import { useAuth } from "./AuthProvider";
+import FilterPanel from "./jobs/FilterPanel";
+import SearchBox from "./jobs/SearchBox";
 
 const button = "flex h-11 items-center rounded-lg bg-navy px-6 font-medium text-white";
 const menuItem = "flex min-h-11 w-full items-center px-4 text-left hover:bg-neutral-100";
@@ -21,6 +25,7 @@ function UserMenu({ name }: { name: string }) {
     setFailed(false);
     try {
       await logout();
+      forgetSavedFilters();
       router.push("/");
     } catch {
       setFailed(true);
@@ -68,51 +73,66 @@ function UserMenu({ name }: { name: string }) {
   );
 }
 
-export default function Header() {
+function HeaderContent() {
   const { status, user } = useAuth();
   const pathname = usePathname();
+  const params = useSearchParams();
+  const [open, setOpen] = useState(false);
 
   const onRegister = pathname.startsWith("/register") || pathname === "/verify-email";
   const onLogin = pathname.startsWith("/login") || pathname.startsWith("/forgot-password");
   const profile = user?.profile;
   const name = profile?.first_name ? `${profile.first_name} ${profile.last_name}` : user?.email;
+  const filters = filtersFrom(params);
+  const count = badgesOf(filters).length;
 
   return (
-    <header className="flex flex-wrap items-center gap-x-5 gap-y-3 bg-brand px-4 py-3 md:px-14">
-      <Link href="/" className="text-lg leading-tight font-bold">
-        WantJob
-        <br />
-        WantYou
-      </Link>
-      <form
-        onSubmit={(event) => event.preventDefault()}
-        className="flex h-11 min-w-0 flex-[1_1_280px] items-center gap-3 rounded-md bg-white px-4"
-      >
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#333333" strokeWidth="1.6">
-          <circle cx="7.5" cy="7.5" r="5.5" />
-          <path d="M12 12l4.5 4.5" />
-        </svg>
-        <input aria-label="Search job" placeholder="Search job..." className="min-w-0 flex-1 outline-none" />
-      </form>
-      <div className="flex items-center gap-3">
-        <span className="text-[15px] font-bold">Filter Jobs</span>
-        <button type="button" className="h-11 rounded bg-white px-4 text-sm">
-          Job Type, Work Style
-        </button>
-      </div>
-      <nav className="flex min-h-11 items-center gap-3">
-        {status === "guest" && !onLogin && (
-          <Link href="/login" className={button}>
-            Login
-          </Link>
-        )}
-        {status === "guest" && !onRegister && (
-          <Link href="/register" className={button}>
-            Register
-          </Link>
-        )}
-        {status === "user" && user && <UserMenu name={name ?? user.email} />}
-      </nav>
-    </header>
+    <>
+      <header className="flex flex-wrap items-center gap-x-5 gap-y-3 bg-brand px-4 py-3 md:px-14">
+        <Link href="/" className="text-lg leading-tight font-bold">
+          WantJob
+          <br />
+          WantYou
+        </Link>
+        <SearchBox key={filters.q} filters={filters} />
+        <div className="flex items-center gap-3">
+          <span className="text-[15px] font-bold">Filter Jobs</span>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="filter-panel"
+            onClick={() => setOpen(!open)}
+            className="flex h-11 items-center gap-2.5 rounded bg-white px-4 text-sm"
+          >
+            {count ? `${count} selected` : "Job Type, Work Style"}
+            <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" strokeWidth="1.8" className={open ? "rotate-180" : ""}>
+              <path d="M1 1.5l5 5 5-5" />
+            </svg>
+          </button>
+        </div>
+        <nav className="flex min-h-11 items-center gap-3">
+          {status === "guest" && !onLogin && (
+            <Link href="/login" className={button}>
+              Login
+            </Link>
+          )}
+          {status === "guest" && !onRegister && (
+            <Link href="/register" className={button}>
+              Register
+            </Link>
+          )}
+          {status === "user" && user && <UserMenu name={name ?? user.email} />}
+        </nav>
+      </header>
+      <FilterPanel key={`${params}|${open}`} filters={filters} open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+}
+
+export default function Header() {
+  return (
+    <Suspense fallback={<div className="h-[70px] bg-brand" />}>
+      <HeaderContent />
+    </Suspense>
   );
 }
