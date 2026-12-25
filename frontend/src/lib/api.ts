@@ -43,19 +43,28 @@ async function toError(response: Response) {
   return new ApiError(response.status, message, Number(response.headers.get("Retry-After") ?? 0));
 }
 
-export async function api<T>(path: string, { method = "GET", body, headers }: Options = {}): Promise<T> {
+async function send(path: string, { method = "GET", body, headers }: Options = {}) {
+  const isForm = body instanceof FormData;
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...headers },
-      body: body ? JSON.stringify(body) : undefined,
+      headers: { ...(body && !isForm ? { "Content-Type": "application/json" } : {}), ...headers },
+      body: isForm ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError(0, "No connection. Please check your internet and try again.");
   }
   if (!response.ok) throw await toError(response);
+  return response;
+}
+
+async function toData<T>(response: Response): Promise<T> {
   return response.status === 204 ? (undefined as T) : response.json();
+}
+
+export async function api<T>(path: string, options: Options = {}): Promise<T> {
+  return toData<T>(await send(path, options));
 }
 
 export function refresh() {
@@ -73,10 +82,18 @@ export function refresh() {
   return refreshing;
 }
 
-export async function authApi<T>(path: string, options: Options = {}): Promise<T> {
+async function authSend(path: string, options: Options = {}) {
   if (Date.now() > expiresAt - 10_000) await refresh();
-  return api<T>(path, {
+  return send(path, {
     ...options,
     headers: { ...options.headers, Authorization: `Bearer ${token}` },
   });
+}
+
+export async function authApi<T>(path: string, options: Options = {}): Promise<T> {
+  return toData<T>(await authSend(path, options));
+}
+
+export async function authFile(path: string): Promise<Blob> {
+  return (await authSend(path)).blob();
 }

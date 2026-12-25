@@ -22,3 +22,7 @@ input:focus-visible {
   outline: 3px solid var(--color-navy);
   outline-offset: 2px;
 }
+
+.choose-file button {
+  background:#fff;
+}
