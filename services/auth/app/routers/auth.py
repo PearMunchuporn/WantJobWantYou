@@ -82,9 +82,12 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
     ip = request.client.host if request.client else ""
     check_login_limit(body.email, ip)
     user = find_user(body.email, db)
-    if not user or not verify_password(body.password, user.password_hash):
+    if not user:
         add_login_failure(body.email, ip)
-        raise HTTPException(401, "Wrong email or password")
+        raise HTTPException(404, "This email is not registered. Please register first.")
+    if not verify_password(body.password, user.password_hash):
+        add_login_failure(body.email, ip)
+        raise HTTPException(401, "Wrong password")
     clear_login_failures(body.email, ip)
     if not user.email_verified:
         raise HTTPException(403, "Please verify your email first")
