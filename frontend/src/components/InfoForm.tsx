@@ -14,12 +14,13 @@ type Props = {
   email: string;
   info?: Info;
   withPassword: boolean;
+  withTerms: boolean;
   onSave: (email: string, password: string, info: Info) => Promise<void>;
 };
 
 const EMPTY: Info = { first_name: "", middle_name: "", last_name: "", country: "", phone: "", phone_country: "" };
 
-export default function InfoForm({ email: startEmail, info = EMPTY, withPassword, onSave }: Props) {
+export default function InfoForm({ email: startEmail, info = EMPTY, withPassword, withTerms, onSave }: Props) {
   const [email, setEmail] = useState(startEmail);
   const [firstName, setFirstName] = useState(info.first_name);
   const [middleName, setMiddleName] = useState(info.middle_name);
@@ -101,7 +102,7 @@ export default function InfoForm({ email: startEmail, info = EMPTY, withPassword
           </div>
         </div>
       </TwoColumns>
-      {withPassword && <TermsCheckbox />}
+      {withTerms && <TermsCheckbox />}
       <ErrorText>{error}</ErrorText>
       <Actions>
         <SubmitButton busy={busy}>Register</SubmitButton>

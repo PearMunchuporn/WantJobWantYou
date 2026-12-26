@@ -5,13 +5,14 @@ import { useAuth } from "@/components/AuthProvider";
 import InfoForm from "@/components/InfoForm";
 import { ApiError, api } from "@/lib/api";
 import { updateFlow, useFlow } from "@/lib/flow";
+import { getSsoInfo } from "@/lib/sso";
 import type { Info } from "@/lib/types";
 import { useLeaveWhenLoggedIn } from "@/lib/useLeaveWhenLoggedIn";
 
 export default function RegisterInfoPage() {
   const router = useRouter();
   const flow = useFlow();
-  const { user, saveInfo } = useAuth();
+  const { user, agreed, agreeTerms, saveInfo } = useAuth();
   const { status, needsInfo } = useLeaveWhenLoggedIn();
 
   async function register(email: string, password: string, info: Info) {
@@ -28,17 +29,23 @@ export default function RegisterInfoPage() {
     router.push("/verify-email");
   }
 
+  async function saveWithoutPassword(_email: string, _password: string, info: Info) {
+    if (!agreed) await agreeTerms();
+    await saveInfo(info);
+  }
+
   if (!flow || status === "loading") return null;
   if (status === "guest") {
-    return <InfoForm withPassword email={flow.email ?? ""} info={flow.info} onSave={register} />;
+    return <InfoForm withPassword withTerms email={flow.email ?? ""} info={flow.info} onSave={register} />;
   }
   if (!user || !needsInfo) return null;
   return (
     <InfoForm
       withPassword={false}
+      withTerms={!agreed}
       email={user.email}
-      info={flow.info}
-      onSave={(_email, _password, info) => saveInfo(info)}
+      info={flow.info ?? getSsoInfo(user.email)}
+      onSave={saveWithoutPassword}
     />
   );
 }

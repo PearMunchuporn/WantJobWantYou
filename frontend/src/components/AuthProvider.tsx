@@ -15,8 +15,6 @@ type Auth = {
   logout: () => Promise<void>;
 };
 
-const PAGES_BEFORE_AGREE = ["/agree-terms", "/terms"];
-
 const AuthContext = createContext<Auth | null>(null);
 
 export function useAuth() {
@@ -40,11 +38,12 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   const [agreed, setAgreed] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const mustAgree = status === "user" && !agreed && !PAGES_BEFORE_AGREE.includes(pathname);
+  const agreePage = user?.profile?.first_name === "" ? "/register/info" : "/agree-terms";
+  const mustAgree = status === "user" && !agreed && pathname !== agreePage && pathname !== "/terms";
 
   useEffect(() => {
-    if (mustAgree) router.replace("/agree-terms");
-  }, [mustAgree, router]);
+    if (mustAgree) router.replace(agreePage);
+  }, [mustAgree, agreePage, router]);
 
   useEffect(() => {
     let active = true;

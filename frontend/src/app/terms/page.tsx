@@ -1,7 +1,7 @@
 const SECTIONS = [
   {
     title: "What we store",
-    text: "We will store your personal information, including your full name, email, country, phone number and address, your password in a hashed form, your work experience, education, certificates, languages and test scores with their files, the resumes you upload, your resume scores, your job applications, the jobs you save or open, and the job filters you choose.",
+    text: "We will store your personal information, including your full name, email, country, phone number and address, your password in a hashed form, your Google account ID if you log in with Google, your work experience, education, certificates, languages and test scores with their files, the resumes you upload, your resume scores, your job applications, the jobs you save or open, and the job filters you choose.",
   },
   {
     title: "Why we store it",

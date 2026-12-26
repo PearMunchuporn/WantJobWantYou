@@ -12,6 +12,7 @@ from app.settings import OTP_MAX_TRIES, OTP_MINUTES
 
 REGISTER = "register"
 RESET_PASSWORD = "reset_password"
+CHANGE_EMAIL = "change_email"
 log = logging.getLogger("uvicorn.error")
 
 def hash_code(user_id: int, purpose: str, code: str) -> str:
@@ -22,7 +23,7 @@ def find_otp(user_id: int, purpose: str, db: Session) -> EmailOtp | None:
         EmailOtp.user_id == user_id, EmailOtp.purpose == purpose
     ).first()
 
-def send_code(user: User, purpose: str, db: Session) -> None:
+def send_code(user: User, purpose: str, db: Session, to: str | None = None) -> None:
     code = f"{secrets.randbelow(1_000_000):06d}"
     otp = find_otp(user.id, purpose, db)
     if not otp:
@@ -35,7 +36,7 @@ def send_code(user: User, purpose: str, db: Session) -> None:
     otp.used_at = None
     db.commit()
     try:
-        publish_otp(user.email, code, purpose, f"{otp.expires_at.isoformat()}Z")
+        publish_otp(to or user.email, code, purpose, f"{otp.expires_at.isoformat()}Z")
     except redis.RedisError as error:
         log.warning("OTP event not sent: %s", error)
         raise HTTPException(503, "The code could not be sent. Please use Send again")

@@ -12,12 +12,13 @@ export function useLeaveWhenLoggedIn() {
   const needsInfo = user?.profile?.first_name === "";
 
   useEffect(() => {
-    if (status !== "user" || !agreed) return;
+    if (status !== "user") return;
     if (needsInfo) {
       addedInfo.current = true;
       router.replace("/register/info");
       return;
     }
+    if (!agreed) return;
     const { info, next } = getFlow();
     clearFlow();
     if (info || addedInfo.current) {
