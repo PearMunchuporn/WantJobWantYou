@@ -30,7 +30,7 @@ export default function BackgroundStep({ children }: { children: React.ReactNode
   }
 
   return (
-    <main className="mx-auto max-w-[1000px] px-4 py-11">
+    <main className="mx-auto max-w-[1500px] px-4 py-11">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl">Add your background</h1>
@@ -40,7 +40,7 @@ export default function BackgroundStep({ children }: { children: React.ReactNode
           ×
         </button>
       </div>
-      <div className="grid items-start gap-4 rounded-[18px] bg-brand px-3 pt-6 pb-7 sm:px-9 md:grid-cols-[200px_minmax(0,1fr)]">
+         <div className="grid items-start gap-4 rounded-[18px] bg-brand px-3 pt-6 pb-7 sm:px-9 md:grid-cols-[300px_minmax(0,1fr)]">
         <nav aria-label="Background sections" className="flex overflow-x-auto rounded-lg bg-white md:block">
           <SectionLinks base="/background" />
         </nav>
