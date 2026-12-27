@@ -18,7 +18,7 @@ function LoginFirst() {
   return (
     <>
       <h2 className={title}>Check your ATS score and apply</h2>
-      <p className="mb-4">Log in to see how your resume matches this job, then apply with it.</p>
+      <p className="mb-4 font-medium">Log in to see how your resume matches this job, then apply with the best resume.</p>
       <button type="button" onClick={login} className="min-h-11 w-full rounded-lg bg-navy px-6 font-medium text-white">
         Log in
       </button>

@@ -2,7 +2,7 @@ import { authApi } from "./api";
 import { filtersFrom, toQuery, type Filters } from "./jobs";
 
 export const FILTERS_COOKIE = "job_filters";
-const ONE_YEAR = 60 * 60 * 24 * 365;
+const ONE_WEEK = 60 * 60 * 24 * 7;
 
 type Preferences = {
   job_type: string[];
@@ -32,7 +32,7 @@ export function readSavedFilters() {
 
 export function writeSavedFilters(filters: Filters) {
   const text = filterText(filters);
-  const age = text ? ONE_YEAR : 0;
+  const age = text ? ONE_WEEK : 0;
   document.cookie = `${FILTERS_COOKIE}=${encodeURIComponent(text)}; path=/; max-age=${age}; samesite=lax`;
 }
 

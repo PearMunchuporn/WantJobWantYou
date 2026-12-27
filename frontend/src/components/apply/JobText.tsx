@@ -21,7 +21,7 @@ export default function JobText({ job }: { job: JobDetail }) {
   return (
     <article className="max-w-[68ch] min-w-0 break-words">
       <h2 className={heading}>About the role</h2>
-      <p>{job.description}</p>
+      <p className="font-normal">{job.description}</p>
       <Bullets title="Responsibilities" text={job.responsibilities} />
       <Bullets title="Requirements" text={job.requirements} />
       <Bullets title="Nice to have" text={job.nice_to_have} />
