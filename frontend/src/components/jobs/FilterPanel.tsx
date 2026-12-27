@@ -35,7 +35,7 @@ type CheckProps = {
 
 function Check({ label, checked, onChange, disabled }: CheckProps) {
   return (
-    <label className={`flex min-h-10 items-center gap-2.5 text-[15px] ${disabled ? "text-neutral-500" : "cursor-pointer"}`}>
+    <label className={`-mx-2 flex min-h-10 items-center gap-2.5 rounded-md px-2 text-[15px] transition-colors ${disabled ? "text-neutral-500" : "cursor-pointer hover:bg-yellow-500/20"}`}>
       <input
         type="checkbox"
         checked={checked}
@@ -211,7 +211,7 @@ export default function FilterPanel({ filters, open, onClose }: Props) {
             </fieldset>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
-            <button type="button" onClick={() => setDraft(emptyFilters(filters.q))} className="min-h-11 px-1.5 underline">
+            <button type="button" onClick={() => setDraft(emptyFilters(filters.q))} className="min-h-11 px-1.5 underline hover:font-medium">
               Clear all
             </button>
             <button
@@ -221,7 +221,7 @@ export default function FilterPanel({ filters, open, onClose }: Props) {
                 rememberFilters(draft, status === "user");
                 router.push(homeLink(draft));
               }}
-              className="min-h-11 rounded-lg bg-navy px-6 font-medium text-white"
+              className="min-h-11 rounded-lg bg-navy px-6 font-medium text-white hover:bg-blue-900"
             >
               {total === null ? "Show jobs" : `Show ${total} ${total === 1 ? "job" : "jobs"}`}
             </button>

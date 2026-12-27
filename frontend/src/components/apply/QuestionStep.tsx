@@ -24,7 +24,7 @@ function QuestionField({ question }: { question: Question }) {
         {multiple && " (choose one or more)"}
       </legend>
       {question.options.map((option) => (
-        <label key={option} className="mb-1 flex min-h-11 cursor-pointer items-center gap-3 rounded-md bg-white px-3.5 py-1">
+        <label key={option} className="mb-1 flex min-h-11 cursor-pointer items-center gap-3 rounded-md bg-white px-3.5 py-1  hover:bg-yellow-100">
           <input
             type={multiple ? "checkbox" : "radio"}
             name={`question-${question.id}`}
@@ -60,8 +60,8 @@ export default function QuestionStep() {
       ))}
       <ErrorText>{error}</ErrorText>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <button className="min-h-11 rounded-lg bg-navy px-6 font-medium text-white">Next: review</button>
-        <button type="button" onClick={back} className="min-h-11 underline">
+        <button className="min-h-11 rounded-lg bg-navy px-6 font-medium text-white hover:bg-blue-900">Next: review</button>
+        <button type="button" onClick={back} className="min-h-11 underline hover:font-medium">
           Back to resume
         </button>
       </div>

@@ -10,8 +10,8 @@ import { useAuth } from "./AuthProvider";
 import FilterPanel from "./jobs/FilterPanel";
 import SearchBox from "./jobs/SearchBox";
 
-const button = "flex h-11 items-center rounded-lg bg-navy px-6 font-medium text-white";
-const menuItem = "flex min-h-11 w-full items-center px-4 text-left hover:bg-neutral-100";
+const button = "flex h-11 items-center rounded-lg bg-navy px-6 font-medium text-white hover:bg-blue-900";
+const menuItem = "flex min-h-11 w-full items-center px-4 text-left hover:bg-yellow-500/20";
 
 function UserMenu({ name }: { name: string }) {
   const { logout } = useAuth();
@@ -117,7 +117,7 @@ function HeaderContent() {
             </Link>
           )}
           {status === "guest" && !onRegister && (
-            <Link href="/register" className={button}>
+            <Link href="/register" className={button} >
               Register
             </Link>
           )}

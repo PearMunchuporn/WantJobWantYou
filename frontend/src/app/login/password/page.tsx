@@ -50,7 +50,7 @@ export default function LoginPasswordPage() {
           <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="size-5 accent-navy" />
           Remember Me?
         </label>
-        <Link href="/forgot-password" onClick={() => updateFlow({ email })} className="flex min-h-11 items-center underline">
+        <Link href="/forgot-password" onClick={() => updateFlow({ email })} className="flex min-h-11 items-center underline font-medium hover:font-semibold">
           Forgot Password?
         </Link>
       </div>

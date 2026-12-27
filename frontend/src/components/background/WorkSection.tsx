@@ -89,6 +89,7 @@ const config: SectionConfig<Work, Form> = {
   title: "Work experience",
   addLabel: "Add work experience",
   max: 5,
+  fileLabel: "Certificate of employment (optional)",
   empty: {
     company: "",
     title: "",

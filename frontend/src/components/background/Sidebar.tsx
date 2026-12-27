@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { useMyJobs } from "@/components/jobs/MyJobsProvider";
+import { authApi } from "@/lib/api";
+import type { Application } from "@/lib/applications";
 import { SECTIONS } from "@/lib/background";
 
 const ICONS = {
@@ -53,14 +57,38 @@ export function ProfileSidebar({ children }: { children: React.ReactNode }) {
   );
 }
 
+function count(total?: number) {
+  return total === undefined ? "" : ` (${total})`;
+}
+
 export function HomeSidebar({ children }: { children: React.ReactNode }) {
   const { status } = useAuth();
+  const { savedJobs } = useMyJobs();
   const pathname = usePathname();
-  if (status !== "user") return children;
+  const [applied, setApplied] = useState<number>();
+  const loggedIn = status === "user";
+
+  useEffect(() => {
+    if (!loggedIn) return;
+    let active = true;
+    const load = () => {
+      authApi<Application[]>("/applications")
+        .then((list) => active && setApplied(list.filter((item) => item.status !== "withdrawn").length))
+        .catch(() => active && setApplied(undefined));
+    };
+    load();
+    window.addEventListener("applications-changed", load);
+    return () => {
+      active = false;
+      window.removeEventListener("applications-changed", load);
+    };
+  }, [loggedIn]);
+
+  if (!loggedIn) return children;
   const link = (href: string) => ({
     href,
     "aria-current": pathname === href ? ("page" as const) : undefined,
-    className: `${row} ${pathname === href ? "bg-[#fff9c6] font-semibold" : ""}`,
+    className: `${row} ${pathname === href ? "bg-[#fff9c6] font-semibold" : "hover:bg-yellow-500/10"}`,
   });
   return (
     <div className={layout}>
@@ -71,11 +99,11 @@ export function HomeSidebar({ children }: { children: React.ReactNode }) {
         </Link>
         <Link {...link("/applied")}>
           <Icon path={ICONS.applied} />
-          Applied Jobs
+          {`Applied Jobs${count(applied)}`}
         </Link>
         <Link {...link("/saved")}>
           <Icon path={ICONS.saved} />
-          Saved Jobs
+          {`Saved Jobs${count(savedJobs?.length)}`}
         </Link>
       </nav>
       {children}

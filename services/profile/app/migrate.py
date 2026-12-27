@@ -3,15 +3,26 @@ from app.db import engine
 
 NEW_COLUMNS = {
     "profiles": {
-        "first_name": "VARCHAR(40) NOT NULL DEFAULT ''",
-        "middle_name": "VARCHAR(40) NOT NULL DEFAULT ''",
-        "last_name": "VARCHAR(40) NOT NULL DEFAULT ''",
+        "first_name": "VARCHAR(100) NOT NULL DEFAULT ''",
+        "middle_name": "VARCHAR(100) NOT NULL DEFAULT ''",
+        "last_name": "VARCHAR(100) NOT NULL DEFAULT ''",
         "country": "VARCHAR(2) NOT NULL DEFAULT ''",
         "phone_country": "VARCHAR(2) NOT NULL DEFAULT ''",
     },
     "resumes": {
         "hidden": "BOOL NOT NULL DEFAULT 0",
     },
+    "work_experiences": {
+        "file_name": "VARCHAR(255) NOT NULL DEFAULT ''",
+        "file_key": "VARCHAR(255) NOT NULL DEFAULT ''",
+    },
+}
+
+LONGER_COLUMNS = {
+    "full_name": (302, "VARCHAR(302) NOT NULL"),
+    "first_name": (100, "VARCHAR(100) NOT NULL DEFAULT ''"),
+    "middle_name": (100, "VARCHAR(100) NOT NULL DEFAULT ''"),
+    "last_name": (100, "VARCHAR(100) NOT NULL DEFAULT ''"),
 }
 
 def add_info_columns() -> None:
@@ -22,3 +33,7 @@ def add_info_columns() -> None:
             for name, definition in columns.items():
                 if name not in existing:
                     conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {definition}"))
+        for column in inspector.get_columns("profiles"):
+            length, definition = LONGER_COLUMNS.get(column["name"], (0, ""))
+            if length > (getattr(column["type"], "length", None) or 0):
+                conn.execute(text(f"ALTER TABLE profiles MODIFY {column['name']} {definition}"))

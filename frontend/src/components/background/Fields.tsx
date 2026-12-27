@@ -38,7 +38,7 @@ export function OutlineButton({ children, ...button }: React.ComponentProps<"but
 
 export function LinkButton({ danger = false, children, ...button }: React.ComponentProps<"button"> & { danger?: boolean }) {
   return (
-    <button type="button" className={`min-h-11 px-1.5 text-[15px] underline ${danger ? "text-danger" : ""}`} {...button}>
+    <button type="button" className={`min-h-11 px-1.5 text-[15px] underline font-medium ${danger ? "text-red-500 hover:font-semibold" : " hover:font-semibold"}`} {...button}>
       {children}
     </button>
   );
@@ -61,7 +61,7 @@ export function FormEnd({ error, busy, saved, label = "Save", onCancel }: {
           </span>
         )}
         {onCancel && <LinkButton onClick={onCancel}>Cancel</LinkButton>}
-        <button disabled={busy} className="min-h-11 rounded-lg bg-navy px-6 font-medium text-white disabled:opacity-60">
+        <button disabled={busy} className="min-h-11 rounded-lg bg-navy px-6 font-medium text-white disabled:opacity-60 hover:bg-blue-900">
           {busy ? "Please wait..." : label}
         </button>
       </div>
@@ -192,7 +192,7 @@ export function FileField({ label, fileName, onFile, onRemove, onError }: {
       </label>
       {fileName ? (
         <div className="flex flex-wrap items-center justify-between gap-x-4">
-          <span className="min-w-0 break-all">{fileName}</span>
+          <span className="min-w-0 break-all font-medium bg-yellow-300 py-2 px-2 rounded-md">{fileName}</span>
           <LinkButton danger onClick={onRemove}>
             Remove file
           </LinkButton>
@@ -226,7 +226,7 @@ export function OpenFile({ path, name }: { path: string; name: string }) {
   if (!name) return null;
   return (
     <div className="text-sm">
-      <button type="button" onClick={open} className="min-h-8 text-left break-all underline">
+      <button type="button" onClick={open} className="min-h-8 text-left break-all underline font-medium bg-yellow-200 rounded-md py-2 px-1">
         File: {name}
       </button>
       <ErrorText>{error}</ErrorText>

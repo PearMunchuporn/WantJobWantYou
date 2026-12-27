@@ -19,7 +19,7 @@ function LoginFirst() {
     <>
       <h2 className={title}>Check your ATS score and apply</h2>
       <p className="mb-4 font-medium">Log in to see how your resume matches this job, then apply with the best resume.</p>
-      <button type="button" onClick={login} className="min-h-11 w-full rounded-lg bg-navy px-6 font-medium text-white">
+      <button type="button" onClick={login} className="min-h-11 w-full rounded-lg bg-navy px-6 font-medium text-white hover:bg-blue-900">
         Log in
       </button>
     </>
@@ -39,7 +39,7 @@ function AlreadyApplied({ application }: { application: Application }) {
         <p>Applied: {dateText(application.applied_at)}</p>
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <Link href="/applied" className="flex min-h-11 items-center rounded-lg bg-navy px-6 font-medium text-white">
+        <Link href="/applied" className="flex min-h-11 items-center rounded-lg bg-navy px-6 font-medium text-white hover:bg-blue-900">
           See Applied Jobs
         </Link>
         <Withdraw application={application} onChange={changeApplication} />

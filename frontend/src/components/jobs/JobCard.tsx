@@ -37,7 +37,7 @@ export default function JobCard({ job }: { job: Job }) {
         aria-pressed={saved}
         aria-label={`Save ${job.title} at ${job.company.name}`}
         onClick={() => toggleSaved(job.id)}
-        className="absolute right-3 bottom-2 z-10 flex h-11 w-11 items-center justify-center"
+        className="absolute right-3 bottom-2 z-10 flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-yellow-500/20"
       >
         <svg aria-hidden="true" width="18" height="22" viewBox="0 0 18 22" stroke="currentColor" strokeWidth="1.8" className={`text-navy ${saved ? "fill-current" : "fill-none"}`}>
           <path d="M2 1.5h14v18.5l-7-5.5-7 5.5z" />

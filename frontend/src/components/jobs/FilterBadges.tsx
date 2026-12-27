@@ -32,7 +32,7 @@ export default function FilterBadges({ filters }: { filters: Filters }) {
             prefetch={false}
             onClick={() => remember(badge.without)}
             aria-label={`Remove ${badge.label}`}
-            className="flex h-9 w-9 items-center justify-center text-lg"
+            className="flex h-9 w-9 items-center justify-center text-lg hover:scale-120"
           >
             ×
           </Link>
@@ -42,7 +42,7 @@ export default function FilterBadges({ filters }: { filters: Filters }) {
         href={homeLink(emptyFilters(filters.q))}
         prefetch={false}
         onClick={() => remember(emptyFilters())}
-        className="flex min-h-9 items-center px-1.5 text-[15px] underline"
+        className="flex min-h-9 items-center px-1.5 text-[15px] underline hover:font-medium"
       >
         Clear all
       </Link>

@@ -16,6 +16,7 @@ export type Work = {
   responsibilities: string;
   start_date: string;
   end_date: string | null;
+  file_name: string;
 };
 
 export type Education = {

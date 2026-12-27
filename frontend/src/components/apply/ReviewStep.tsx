@@ -28,11 +28,11 @@ export default function ReviewStep() {
         type="button"
         disabled={busy}
         onClick={send}
-        className="min-h-11 w-full rounded-lg bg-navy px-6 font-medium text-white disabled:opacity-60"
+        className="min-h-11 w-full rounded-lg bg-navy px-6 font-medium text-white disabled:opacity-60 hover:bg-blue-900"
       >
         {busy ? "Please wait..." : "Yes, send application"}
       </button>
-      <button type="button" disabled={busy} onClick={back} className="mt-1.5 min-h-11 underline disabled:opacity-60">
+      <button type="button" disabled={busy} onClick={back} className="mt-1.5 min-h-11 underline disabled:opacity-60 hover:font-medium">
         Go back and edit
       </button>
     </>

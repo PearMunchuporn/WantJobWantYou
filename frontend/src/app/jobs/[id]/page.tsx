@@ -47,7 +47,7 @@ export default async function JobPage({ params }: Props) {
       <ApplyProvider key={job.id} job={job}>
         <ViewedMarker jobId={job.id} />
         <main className="mx-auto max-w-[1180px] px-4 pt-4 pb-16 md:px-8">
-          <Link href="/" className="inline-flex min-h-11 items-center underline">
+          <Link href="/" className="inline-flex min-h-11 items-center underline hover:font-medium">
             Back to jobs
           </Link>
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-neutral-400 pb-6">

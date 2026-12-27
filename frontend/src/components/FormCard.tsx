@@ -69,7 +69,7 @@ export function Actions({ children }: { children: React.ReactNode }) {
 
 export function SubmitButton({ busy, children }: { busy: boolean; children: React.ReactNode }) {
   return (
-    <button disabled={busy} className="min-h-12 rounded-lg bg-navy px-10 text-[22px] text-white disabled:opacity-60">
+    <button disabled={busy} className="min-h-12 rounded-lg bg-navy px-10 hover:bg-blue-900 text-[22px] text-white disabled:opacity-60">
       {busy ? "Please wait..." : children}
     </button>
   );
@@ -77,7 +77,7 @@ export function SubmitButton({ busy, children }: { busy: boolean; children: Reac
 
 export function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="flex min-h-11 items-center text-[15px] underline">
+    <Link href={href} className="flex min-h-11 items-center text-[15px] underline font-medium hover:font-semibold">
       {children}
     </Link>
   );

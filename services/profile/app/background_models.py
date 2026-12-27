@@ -24,7 +24,7 @@ class ItemWithFile(Item):
     file_name: Mapped[str] = mapped_column(String(255), default="")
     file_key: Mapped[str] = mapped_column(String(255), default="")
 
-class Work(Item, Base):
+class Work(ItemWithFile, Base):
     __tablename__ = "work_experiences"
     company: Mapped[str] = mapped_column(String(100))
     title: Mapped[str] = mapped_column(String(100))

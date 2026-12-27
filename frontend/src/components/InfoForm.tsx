@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { errorText } from "@/lib/api";
 import { toInternational, toLocal } from "@/lib/countries";
+import { nameError } from "@/lib/names";
 import { passwordError } from "@/lib/password";
 import type { Info } from "@/lib/types";
 import CountrySelect from "./CountrySelect";
@@ -40,7 +41,8 @@ export default function InfoForm({ email: startEmail, info = EMPTY, withPassword
 
   async function submit() {
     const passwordProblem = withPassword ? passwordError(password, confirm) : "";
-    if (!firstName.trim() || !lastName.trim()) return setError("Please enter your first name and last name.");
+    const nameProblem = nameError(firstName, middleName, lastName);
+    if (nameProblem) return setError(nameProblem);
     if (passwordProblem) return setError(passwordProblem);
     if (!country) return setError("Please choose your country.");
     const fullPhone = toInternational(phone, phoneCountry);
@@ -65,9 +67,9 @@ export default function InfoForm({ email: startEmail, info = EMPTY, withPassword
 
   return (
     <FormCard title="Register" onSubmit={submit}>
-      <Field id="first_name" label="First name" autoComplete="given-name" maxLength={40} required value={firstName} onValue={setFirstName} />
-      <Field id="middle_name" label="Middle name (optional)" autoComplete="additional-name" maxLength={40} value={middleName} onValue={setMiddleName} />
-      <Field id="last_name" label="Last Name" autoComplete="family-name" maxLength={40} required value={lastName} onValue={setLastName} />
+      <Field id="first_name" label="First name" autoComplete="given-name" maxLength={100} required value={firstName} onValue={setFirstName} />
+      <Field id="middle_name" label="Middle name (optional)" autoComplete="additional-name" maxLength={100} value={middleName} onValue={setMiddleName} />
+      <Field id="last_name" label="Last Name" autoComplete="family-name" maxLength={100} required value={lastName} onValue={setLastName} />
       <Field id="email" label="Email" type="email" autoComplete="email" required readOnly={!withPassword} value={email} onValue={setEmail} />
       {withPassword && (
         <PasswordFields

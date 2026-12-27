@@ -32,7 +32,7 @@ export default function ApplicationCard({ application, onChange }: Props) {
   }
 
   return (
-    <li className="mb-3.5 rounded-[10px] border border-neutral-400 px-5 py-4 text-[15px] break-words">
+    <li className="mb-3.5 rounded-[10px] border border-neutral-400 px-5 py-4 text-[15px] break-words hover:border-neutral-600">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5">
         <div className="min-w-0">
           <h2 className="text-lg leading-snug font-semibold">
@@ -47,11 +47,11 @@ export default function ApplicationCard({ application, onChange }: Props) {
       <p>Resume: {application.resume_name}</p>
       <p>Applied: {dateText(application.applied_at)}</p>
       <div className="flex flex-wrap items-start gap-x-5">
-        <button type="button" aria-expanded={open} onClick={toggle} className="min-h-11 underline">
+        <button type="button" aria-expanded={open} onClick={toggle} className="min-h-11 underline hover:font-medium">
           {open ? "Hide my answers" : "Show my answers"}
         </button>
         {application.status === "withdrawn" && (
-          <Link href={jobLink} className="flex min-h-11 items-center underline">
+          <Link href={jobLink} className="flex min-h-11 items-center underline hover:font-medium">
             Apply again
           </Link>
         )}

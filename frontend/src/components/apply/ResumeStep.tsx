@@ -35,7 +35,9 @@ export default function ResumeStep() {
       {full ? (
         <p className="mb-3.5">You have {MAX_RESUMES} resumes. Delete one to upload a new one.</p>
       ) : (
-        <label className="mb-3.5 flex min-h-12 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-dashed border-navy px-3 py-1 text-center focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-navy">
+        <label
+          className={`mb-3.5 flex min-h-12 items-center justify-center rounded-md border-[1.5px] border-dashed border-navy px-3 py-1 text-center focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-navy ${busy ? "opacity-50" : "cursor-pointer hover:bg-blue-100/50"}`}
+        >
           <input
             type="file"
             accept="application/pdf,.pdf"
@@ -54,16 +56,23 @@ export default function ResumeStep() {
       {result ? (
         <ScoreCard result={result} />
       ) : (
-        <button type="button" disabled={busy || picked === null} onClick={check} className={`${button} my-2.5 bg-white text-navy`}>
+        <button
+          type="button"
+          disabled={busy || picked === null}
+          onClick={check}
+          className={`${button} my-2.5 bg-white text-navy enabled:hover:bg-blue-100/50`}
+        >
           {busy ? "Please wait..." : "Check my ATS score (optional)"}
         </button>
       )}
-      <button type="button" disabled={busy || picked === null} onClick={start} className={`${button} bg-navy text-white`}>
+      <button
+        type="button"
+        disabled={busy || picked === null}
+        onClick={start}
+        className={`${button} bg-navy text-white enabled:hover:bg-blue-900`}
+      >
         Apply with this resume
       </button>
-      <p className="mt-2 text-sm text-neutral-800">
-        {result ? "You can apply with any score." : "You can apply with or without a score."}
-      </p>
     </>
   );
 }

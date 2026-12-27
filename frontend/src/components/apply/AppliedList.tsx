@@ -43,8 +43,9 @@ export default function AppliedList() {
 
   const shown = applications?.filter((item) => inTab(item, tab)) ?? [];
 
-  function change(changed: Application) {
+   function change(changed: Application) {
     setApplications((current) => current?.map((item) => (item.id === changed.id ? changed : item)) ?? null);
+    window.dispatchEvent(new Event("applications-changed"));
   }
 
   return (
@@ -61,7 +62,7 @@ export default function AppliedList() {
                 type="button"
                 aria-pressed={tab === name}
                 onClick={() => setTab(name)}
-                className={`min-h-11 rounded-md border px-3.5 text-[15px] ${tab === name ? "border-navy bg-navy text-white" : "border-neutral-400"}`}
+               className={`min-h-11 rounded-md border px-3.5 text-[15px] transition-colors ${tab === name ? "border-navy bg-navy text-white" : "border-neutral-400 hover:bg-blue-100/50"}`}
               >
                 {name} ({applications.filter((item) => inTab(item, name)).length})
               </button>

@@ -124,7 +124,7 @@ class ItemOut(FromRow):
 class FileOut(ItemOut):
     file_name: str
 
-class WorkOut(ItemOut):
+class WorkOut(FileOut):
     company: str
     title: str
     responsibilities: str

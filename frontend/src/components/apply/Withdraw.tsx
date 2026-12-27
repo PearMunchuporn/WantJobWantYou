@@ -10,7 +10,7 @@ type Props = {
   onChange: (application: Application) => void;
 };
 
-const link = "min-h-11 underline disabled:opacity-60";
+const link = "min-h-11 underline disabled:opacity-60 hover:font-medium";
 
 export default function Withdraw({ application, onChange }: Props) {
   const [asking, setAsking] = useState(false);
@@ -46,7 +46,7 @@ export default function Withdraw({ application, onChange }: Props) {
   }
   return (
     <div className="w-full rounded-lg bg-[#fff9c6] px-4 py-3">
-      <p>Withdraw this application? The company will not be told.</p>
+      <p>Withdraw this application? The company will not be notified in case application has not been viewed.</p>
       <div className="flex flex-wrap gap-x-5">
         <button type="button" disabled={busy} onClick={withdraw} className={link}>
           {busy ? "Please wait..." : "Yes, withdraw"}
