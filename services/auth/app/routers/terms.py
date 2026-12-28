@@ -8,10 +8,21 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models import User
 from app.security import decode_token
-from app.terms import TERMS_VERSION, TermsAgreement
+from app.terms import TERMS_SECTIONS, TERMS_VERSION, TermsAgreement
 
 router = APIRouter(prefix="/auth", tags=["terms"])
 bearer = HTTPBearer()
+
+class Section(BaseModel):
+    title: str
+    text: str
+
+class TermsTextOut(BaseModel):
+    version: str
+    sections: list[Section]
+
+class AgreeIn(BaseModel):
+    version: str
 
 class TermsOut(BaseModel):
     version: str
@@ -34,14 +45,20 @@ def has_agreed(user: User, db: Session) -> bool:
     )
     return db.scalar(query) is not None
 
+@router.get("/terms/text", response_model=TermsTextOut)
+def get_terms_text():
+    return {"version": TERMS_VERSION, "sections": TERMS_SECTIONS}
+
 @router.get("/terms", response_model=TermsOut)
 def get_terms(user: User = Depends(get_user), db: Session = Depends(get_db)):
     return {"version": TERMS_VERSION, "agreed": has_agreed(user, db)}
 
 @router.post("/terms", response_model=TermsOut)
-def agree_terms(user: User = Depends(get_user), db: Session = Depends(get_db)):
+def agree_terms(body: AgreeIn, user: User = Depends(get_user), db: Session = Depends(get_db)):
+    if body.version != TERMS_VERSION:
+        raise HTTPException(409, "The Terms have changed. Please reload this page and read them again.")
     if not has_agreed(user, db):
-        db.add(TermsAgreement(user_id=user.id, version=TERMS_VERSION))
+        db.add(TermsAgreement(user_id=user.id, version=body.version))
         try:
             db.commit()
         except IntegrityError:

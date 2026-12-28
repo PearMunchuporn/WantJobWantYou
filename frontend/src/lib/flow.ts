@@ -6,6 +6,7 @@ export type Flow = {
   info?: Info;
   next?: string;
   notice?: string;
+  termsVersion?: string;
 };
 
 const KEY = "auth-flow";

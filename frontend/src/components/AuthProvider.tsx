@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { ApiError, api, authApi, csrfToken, refresh, setTokens } from "@/lib/api";
+import { getFlow } from "@/lib/flow";
 import type { Info, Profile, Tokens, User } from "@/lib/types";
 
 type Auth = {
@@ -21,6 +22,11 @@ export function useAuth() {
   const auth = useContext(AuthContext);
   if (!auth) throw new Error("useAuth must be used inside AuthProvider");
   return auth;
+}
+
+function sendAgreement() {
+  const version = getFlow().termsVersion ?? "";
+  return authApi("/auth/terms", { method: "POST", body: { version } });
 }
 
 async function loadUser() {
@@ -70,7 +76,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   async function signIn(tokens: Tokens, info?: Info) {
     setTokens(tokens);
     if (info) {
-      await authApi("/auth/terms", { method: "POST" }).catch(() => null);
+      await sendAgreement().catch(() => null);
       await authApi("/profile/info", { method: "PUT", body: info }).catch(() => null);
     }
     const loaded = await loadUser();
@@ -85,7 +91,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   }
 
   async function agreeTerms() {
-    await authApi("/auth/terms", { method: "POST" });
+    await sendAgreement();
     setAgreed(true);
   }
 
