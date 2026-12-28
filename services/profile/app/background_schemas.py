@@ -1,6 +1,7 @@
 from datetime import date
 from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_validator
+from app.work_email import check_work_email
 
 NEW_TOEFL_SCALE = date(2026, 1, 21)
 YEARS_BACK = 100
@@ -46,6 +47,7 @@ class AddressIn(BaseModel):
 class WorkIn(BaseModel):
     company: required(100)
     title: required(100)
+    work_email: Annotated[optional(254), AfterValidator(check_work_email)] = ""
     responsibilities: required(1000)
     start_date: date
     end_date: date | None = None
@@ -127,6 +129,8 @@ class FileOut(ItemOut):
 class WorkOut(FileOut):
     company: str
     title: str
+    work_email: str
+    work_email_verified: bool
     responsibilities: str
     start_date: date
     end_date: date | None

@@ -17,6 +17,8 @@ export type Work = {
   start_date: string;
   end_date: string | null;
   file_name: string;
+  work_email: string;
+  work_email_verified: boolean;
 };
 
 export type Education = {

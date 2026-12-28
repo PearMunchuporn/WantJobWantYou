@@ -28,6 +28,11 @@ export type SectionConfig<T extends Item, F> = {
   nameOf: (item: T) => string;
   Fields: React.ComponentType<FieldsProps<T, F>>;
   Summary: React.ComponentType<{ item: T }>;
+  code?: {
+    isNeeded: (item: T) => boolean;
+    isNew: (item: T, before: T) => boolean;
+    Form: React.ComponentType<{ item: T; onClose: () => void }>;
+  };
 };
 
 type FormProps<T extends Item, F> = {
@@ -36,9 +41,10 @@ type FormProps<T extends Item, F> = {
   item?: T;
   formName: string;
   onClose: () => void;
+  onSaved: (saved: T) => void;
 };
 
-function ItemForm<T extends Item, F>({ config, items, item, formName, onClose }: FormProps<T, F>) {
+function ItemForm<T extends Item, F>({ config, items, item, formName, onClose, onSaved }: FormProps<T, F>) {
   const { reload } = useBackground();
   const markUnsaved = useUnsaved(formName);
   const [form, setForm] = useState<F>(() => (item ? config.toForm(item) : config.empty));
@@ -62,7 +68,7 @@ function ItemForm<T extends Item, F>({ config, items, item, formName, onClose }:
     setBusy(true);
     try {
       const path = `/profile/${config.path}`;
-      const saved = await authApi<Item>(savedId ? `${path}/${savedId}` : path, {
+      const saved = await authApi<T>(savedId ? `${path}/${savedId}` : path, {
         method: savedId ? "PUT" : "POST",
         body: config.toBody(form),
       });
@@ -75,7 +81,7 @@ function ItemForm<T extends Item, F>({ config, items, item, formName, onClose }:
         await authApi(`${path}/${saved.id}/file`, { method: "DELETE" });
       }
       await reload();
-      onClose();
+      onSaved(saved);
     } catch (failure) {
       setError(errorText(failure));
       setBusy(false);
@@ -116,12 +122,18 @@ function ItemForm<T extends Item, F>({ config, items, item, formName, onClose }:
 export default function ItemSection<T extends Item, F>({ config, items }: { config: SectionConfig<T, F>; items: T[] }) {
   const { reload } = useBackground();
   const confirm = useConfirm();
-  const [open, setOpen] = useState<number | "new" | null>(null);
+  const [open, setOpen] = useState<number | "new" | `code:${number}` | null>(null);
   const [error, setError] = useState("");
   const formName = `${config.path}:${config.title}`;
   const full = items.length >= config.max;
 
-  async function show(next: number | "new") {
+  function afterSave(saved: T, before?: T) {
+    const code = config.code;
+    const askCode = code?.isNeeded(saved) && (!before || code.isNew(saved, before));
+    setOpen(askCode ? `code:${saved.id}` : null);
+  }
+
+  async function show(next: number | "new" | `code:${number}`) {
     if (hasUnsaved(formName) && !(await confirm(UNSAVED))) return;
     setOpen(next);
   }
@@ -156,7 +168,7 @@ export default function ItemSection<T extends Item, F>({ config, items }: { conf
       {error && <p role="alert" className="font-medium text-danger">{error}</p>}
       {items.map((item) =>
         open === item.id ? (
-          <ItemForm key={item.id} config={config} items={items} item={item} formName={formName} onClose={() => setOpen(null)} />
+          <ItemForm key={item.id} config={config} items={items} item={item} formName={formName} onClose={() => setOpen(null)} onSaved={(saved) => afterSave(saved, item)} />
         ) : (
           <div key={item.id} className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-neutral-300 pt-3">
             <div className="min-w-0 flex-[1_1_240px] text-[15px] break-words">
@@ -164,6 +176,11 @@ export default function ItemSection<T extends Item, F>({ config, items }: { conf
               <OpenFile path={`/profile/${config.path}/${item.id}/file`} name={item.file_name ?? ""} />
             </div>
             <div>
+              {config.code?.isNeeded(item) && open !== `code:${item.id}` && (
+                <LinkButton aria-label={`Verify ${config.nameOf(item)}`} onClick={() => show(`code:${item.id}`)}>
+                  Verify
+                </LinkButton>
+              )}
               <LinkButton aria-label={`Edit ${config.nameOf(item)}`} onClick={() => show(item.id)}>
                 Edit
               </LinkButton>
@@ -171,11 +188,12 @@ export default function ItemSection<T extends Item, F>({ config, items }: { conf
                 Delete
               </LinkButton>
             </div>
+            {config.code && open === `code:${item.id}` && <config.code.Form item={item} onClose={() => setOpen(null)} />}
           </div>
         ),
       )}
       {open === "new" && (
-        <ItemForm key="new" config={config} items={items} formName={formName} onClose={() => setOpen(null)} />
+        <ItemForm key="new" config={config} items={items} formName={formName} onClose={() => setOpen(null)} onSaved={afterSave} />
       )}
     </Card>
   );

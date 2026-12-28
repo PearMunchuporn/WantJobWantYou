@@ -15,6 +15,8 @@ NEW_COLUMNS = {
     "work_experiences": {
         "file_name": "VARCHAR(255) NOT NULL DEFAULT ''",
         "file_key": "VARCHAR(255) NOT NULL DEFAULT ''",
+        "work_email": "VARCHAR(254) NOT NULL DEFAULT ''",
+        "work_email_verified": "BOOL NOT NULL DEFAULT 0",
     },
 }
 

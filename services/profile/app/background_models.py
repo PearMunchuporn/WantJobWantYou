@@ -28,6 +28,8 @@ class Work(ItemWithFile, Base):
     __tablename__ = "work_experiences"
     company: Mapped[str] = mapped_column(String(100))
     title: Mapped[str] = mapped_column(String(100))
+    work_email: Mapped[str] = mapped_column(String(254), default="")
+    work_email_verified: Mapped[bool] = mapped_column(default=False)
     responsibilities: Mapped[str] = mapped_column(String(1000))
     start_date: Mapped[date] = mapped_column(Date)
     end_date: Mapped[date | None] = mapped_column(Date)

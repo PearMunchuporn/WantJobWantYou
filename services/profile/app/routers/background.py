@@ -62,6 +62,8 @@ def add_section(path: str, Model, In, Out, limit: int) -> None:
         topic = getattr(body, "topic", None)
         if topic and topic != item.topic:
             check_limit(Model, limit, user_id, db, topic)
+        if Model is Work and (item.company, item.work_email) != (body.company, body.work_email):
+            item.work_email_verified = False
         for name, value in body.model_dump().items():
             setattr(item, name, value)
         save(db)
