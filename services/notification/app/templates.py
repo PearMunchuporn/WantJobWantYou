@@ -7,6 +7,7 @@ THAI_TIME = timezone(timedelta(hours=7))
 OTP_TEXTS = {
     "register": ("Your verification code", "Use this code to verify your email."),
     "reset_password": ("Your password reset code", "Use this code to set a new password."),
+    "change_email": ("Confirm your new email", "Use this code to change your login email."),
 }
 
 @dataclass

@@ -30,7 +30,7 @@ export function Card({ title, note, action, children }: {
 
 export function OutlineButton({ children, ...button }: React.ComponentProps<"button">) {
   return (
-    <button type="button" className="min-h-11 rounded-lg border-[1.5px] border-navy bg-white px-4 font-medium text-navy" {...button}>
+    <button type="button" className="min-h-11 rounded-lg border-[1.5px] border-navy bg-white px-4 font-medium text-navy hover:bg-blue-100/50" {...button}>
       {children}
     </button>
   );

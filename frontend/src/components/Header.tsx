@@ -9,6 +9,8 @@ import { clearUnsaved, hasUnsaved } from "@/lib/unsaved";
 import { useAuth } from "./AuthProvider";
 import FilterPanel from "./jobs/FilterPanel";
 import SearchBox from "./jobs/SearchBox";
+import Avatar from "./Avatar";
+
 
 const button = "flex h-11 items-center rounded-lg bg-navy px-6 font-medium text-white hover:bg-blue-900";
 const menuItem = "flex min-h-11 w-full items-center px-4 text-left hover:bg-yellow-500/20";
@@ -51,6 +53,7 @@ function UserMenu({ name }: { name: string }) {
         }}
         className="flex min-h-11 items-center gap-2 text-[17px]"
       >
+        <Avatar/>
         <span className="max-w-52 truncate">{name}</span>
         <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" strokeWidth="1.8" className={open ? "rotate-180" : ""}>
           <path d="M1 1.5l5 5 5-5" />

@@ -4,7 +4,7 @@ from app import models
 from app.db import Base, create_database, engine
 from app.documents import ensure_documents_bucket
 from app.migrate import add_info_columns
-from app.routers import background, info, profile
+from app.routers import background, info, picture, profile
 from app.storage import ensure_bucket
 
 @asynccontextmanager
@@ -20,6 +20,7 @@ app = FastAPI(title="Profile Service", lifespan=lifespan)
 app.include_router(profile.router)
 app.include_router(info.router)
 app.include_router(background.router)
+app.include_router(picture.router)
 
 @app.get("/health")
 def health():

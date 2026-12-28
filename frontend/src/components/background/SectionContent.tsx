@@ -7,6 +7,7 @@ import EducationSection from "./EducationSection";
 import LanguageSections from "./LanguageSections";
 import { EmailForm, NameForm, PhoneForm } from "./PersonalForms";
 import WorkSection from "./WorkSection";
+import PictureForm from "./PictureForm";
 
 export default function SectionContent({ section }: { section: SectionKey }) {
   if (section === "work") return <WorkSection />;
@@ -15,6 +16,7 @@ export default function SectionContent({ section }: { section: SectionKey }) {
   if (section === "languages") return <LanguageSections />;
   return (
     <>
+      <PictureForm />
       <NameForm />
       <EmailForm />
       <PhoneForm />

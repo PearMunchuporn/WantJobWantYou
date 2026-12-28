@@ -1,4 +1,3 @@
-from sentence_transformers import util
 from app.services.semantic import get_model, to_windows
 
 def related_skills(resume_text: str, missing: list[str], threshold: float = 0.5) -> dict[str, float]:
@@ -6,12 +5,9 @@ def related_skills(resume_text: str, missing: list[str], threshold: float = 0.5)
     if not missing or not windows:
         return {}
     model = get_model()
-    skill_emb = model.encode(missing, convert_to_tensor=True, normalize_embeddings=True)
-    window_emb = model.encode(windows, convert_to_tensor=True, normalize_embeddings=True)
-    sims = util.cos_sim(skill_emb, window_emb)
+    similarity = model.encode(missing) @ model.encode(windows).T
     found = {}
-    for i, skill in enumerate(missing):
-        best = sims[i].max().item()
+    for skill, best in zip(missing, similarity.max(axis=1)):
         if best >= threshold:
-            found[skill] = round(best, 2)
+            found[skill] = round(float(best), 2)
     return found
