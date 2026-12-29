@@ -220,3 +220,40 @@ Job filter by the user (refresh page will not be disappeared), User can see filt
 | user_id | INT | PK | The user who action to filter their prefer jobs |
 | filters | JSON | - | Last used filters, such as province and job type |
 | updated_at | DATETIME | - | When the filters were last changed |
+
+<hr>
+
+
+### 🛢️ application_db (Application service, MySQL)
+
+#### <ins>applications</ins>
+
+Logs applicant who applied for jobs
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| id | INT | PK | Application id |
+| user_id | INT | - | Who applied, id from auth_db. Unique together with job_id |
+| job_id | INT | - | Which job, id from job_db |
+| resume_id | INT | - | Which resume, id from profile_db |
+| resume_name | VARCHAR(255) | - | Resume file name |
+| job_title | VARCHAR(150) | - | Job title |
+| company_name | VARCHAR(150) | - | Company name, copied when applying |
+| status | VARCHAR(20) | - | Such as submitted, viewed or withdrawn|
+| applied_at | DATETIME | - | When the applicant applied |
+| viewed_at | DATETIME | - | When the company viewed it that can be empty |
+| reject_reasons | JSON | - | Not implemented yet |
+
+#### <ins>application_answers</ins>
+
+Logs of applicant answered company's questions
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| id | INT | PK | Answer id |
+| application_id | INT | FK ➡️ applications.id | Which application. Unique together with question_id |
+| question_id | INT | - | Which question, id from job_db |
+| question_text | VARCHAR(300) | - | The question, copied when applying |
+| answer | JSON | - | List of the chosen answers |
+
+<hr>
