@@ -35,10 +35,10 @@ This project is developed by Microservices Architecture with 6 services
 
 ## Database
 
-- Auth (Authentication) 6 Databases
-- Job 6 Databases
-- Application 6 Databases
-- Profile 6 Databases
+- auth_db (Authentication) 6 Databases
+- job_db 6 Databases
+- application_db 2 Databases
+- profile_db 8 Databases
 
 ### auth_db (Auth service, MySQL)
 
