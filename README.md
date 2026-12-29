@@ -379,3 +379,38 @@ Stores language examination data
 | file_key | VARCHAR(255) | - | Where the file is in MinIO that can be empty |
 
 <hr>
+
+
+### 🍃 ats (ATS service, MongoDB)
+
+#### <ins> ats_results </ins>
+
+One document per user for each job. A new check replaces the old one.
+
+| Field | Type | Key | Description |
+| --- | --- | --- | --- |
+| _id | ObjectId | PK | Made by MongoDB |
+| user_id | String | - | Who checked, id from auth_db |
+| job_id | String | - | Which job, id from job_db |
+| resume_id | Int | - | Which resume, id from profile_db |
+| score | Int | - | Total score, 0 to 100 |
+| skill_score | Int | - | Skills score, 70% of the total  (match by kwyword on resume)|
+| semantic_score | Int | - | Meaning score, 30% of the total (finds meaning of content on resume by model) |
+| required | Object | - | Required skills: matched and missing |
+| nice_to_have | Object | - | Nice to have skills: matched and missing |
+| maybe | Array | - | Missing skills the resume may mention in other words |
+| checked_at | Date | - | When the score was made |
+
+<hr>
+
+### 🦩 MinIO (Profile service, files)
+
+MinIO stores the real files. MySQL only stores where each file is.
+Stores file as bucket resumes and documents with `user_id` inside
+
+| Bucket | File | Name in the bucket | Where the name is saved |
+| --- | --- | --- | --- |
+| resumes | Resume PDF | `<user_id>/<random id>.pdf` | resumes.object_key |
+| documents | Attached PDF, JPG or PNG | `<user_id>/<random id>.<type>`  `<user_id>/profile-picture` | file_key in work_experiences, educations, certificates,  english_tests, and profile_picture |
+
+
