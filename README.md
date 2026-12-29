@@ -40,7 +40,9 @@ This project is developed by Microservices Architecture with 6 services
 - application_db 2 Databases
 - profile_db 8 Databases
 
-### auth_db (Auth service, MySQL)
+<hr>
+
+### 🛢️ auth_db (Auth service, MySQL)
 
 #### <ins>email_otps</ins>
 
@@ -54,7 +56,7 @@ Stores logs of sending OTP
 | `code_hash` | VARCHAR(64) | - | The 6-digit code, saved as a hash |
 | `expires_at` | DATETIME | - | When the OTP expire |
 | `attempts` | INT | - | Number of tries |
-| `used_at` | DATETIME | - | When the code was used (can be empty) |
+| `used_at` | DATETIME | - | When the code was used that can be empty |
 | `created_at` | DATETIME | - | When the code was made |
 
 #### <ins>users</ins>
@@ -119,6 +121,7 @@ Stores a new email temporarily while wating verification. If a new email success
 | `user_id` | INT | PK, FK ➡️ `users.id` | The user who is changing their email |
 | `email` | VARCHAR(255) | - | New email waiting for a code |
 
+
 #### <ins>pending_work_emails</ins>
 
 Stores a working email temporarily while wating verification. If  a working email successfully verified, The row will be deleted.
@@ -127,3 +130,93 @@ Stores a working email temporarily while wating verification. If  a working emai
 | --- | --- | --- | --- |
 | `user_id` | INT | PK, FK ➡️ `users.id` | Who is verifying a work email |
 | `email` | VARCHAR(255) | - | Work email waiting for a code |
+
+<hr>
+
+### 🛢️ job_db (Job service, MySQL)
+
+#### <ins>companies</ins>
+
+Table of company
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| id | INT | PK | Company id |
+| name | VARCHAR(150) | Unique | Company name |
+| location | VARCHAR(100) | - | Location of company |
+| about | TEXT | - | About the company |
+| logo_url | VARCHAR(255) | - | Link to the logo that can be empty |
+
+#### <ins>jobs</ins>
+
+Job annoucement table
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| id | INT | PK | Job id |
+| company_id | INT | FK ➡️ companies.id | Which company posted the job |
+| title | VARCHAR(150) | - | Job title (e.g. Full Stack Developer)|
+| position | VARCHAR(50) | - | Position group for the filter, such as Backend |
+| level | VARCHAR(20) | - | Level of position (e.g. Junior, Senior, Lead, ..., ) |
+| work_type | VARCHAR(20) | - | Work type (Onsite, Hybrid or Remote) |
+| job_type | VARCHAR(20) | - | Job type (Full-time, Part-time, Contract or Internship) |
+| location | VARCHAR(150) | - | Location as text (e.g. MRT Silom Bangkok, Amata City Chonburi, ..., ) |
+| province | VARCHAR(50) | - | Province for the filter that can be empty |
+| train_station | VARCHAR(80) | - | Nearest BTS, MRT or SRT station that can be empty |
+| salary_min | INT | - | Lowest salary, empty = not disclosed |
+| salary_max | INT | - | Highest salary, empty = not disclosed |
+| description | TEXT | - | Job Description |
+| responsibilities | TEXT | - | What the person will do for company |
+| requirements | TEXT | - | What the person must have, used by ATS |
+| nice_to_have | TEXT | - | What is good to have (skills is benefits for consideration by the company), used by ATS |
+| benefits | TEXT | - | Benefits of company that can be empty |
+| status | VARCHAR(20) | - | open = shown in the job list |
+| ats_threshold | INT | - | Not implemented now |
+| auto_reject | BOOLEAN | - | Not implemented now |
+| response_deadline_days | INT | - | Not implemented now |
+| clear_out_date | DATE | - | Not implemented now |
+| created_at | DATETIME | - | When the job was posted |
+
+#### <ins>job_questions</ins>
+
+Pre-screen questions by company 
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| id | INT | PK | Question id |
+| job_id | INT | FK ➡️ jobs.id | Which job the question belongs to |
+| text | VARCHAR(300) | - | The question |
+| type | VARCHAR(20) | - | type of answer (single choice, multiple answers or yes/no) |
+| options | JSON | - | List of choices |
+| sort_order | INT | - | Order of the question |
+| required_answer | JSON | - | Not used by the code yet |
+
+#### <ins>saved_jobs</ins>
+
+Saved job by the user
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| user_id | INT | PK | Who saved the job, id from auth_db |
+| job_id | INT | PK, FK ➡️ jobs.id | Which job was saved |
+| saved_at | DATETIME | - | When the job was saved |
+
+#### <ins>viewed_jobs</ins>
+
+Logs of viewing job by the user
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| user_id | INT | PK | Who opened the job, id from auth_db |
+| job_id | INT | PK, FK ➡️ jobs.id | Which job was opened |
+| viewed_at | DATETIME | - | When the job was last opened |
+
+#### <ins>job_preferences</ins>
+
+Job filter by the user (refresh page will not be disappeared), User can see filtered jobs until their change
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| user_id | INT | PK | The user who action to filter their prefer jobs |
+| filters | JSON | - | Last used filters, such as province and job type |
+| updated_at | DATETIME | - | When the filters were last changed |
