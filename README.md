@@ -18,3 +18,17 @@ This project is job portal and can check ATS score for applicant's resume before
 | ATS: skills (70%) | spaCy | Finds skills by finding the words (skills) and compares them with the job |
 | ATS: meaning (30%) | MiniLM on ONNX Runtime | Trained Model can compares the meaning of the resume and the job |
 | Email testing | Mailpit | Test email by localhost:8025 **(e.g. send OTP, job applied confirmation)**|
+
+
+## Architecture
+
+This project is developed by Microservices Architecture with 6 services
+
+- Auth (Authentication)
+- Job (Job Annoucement)
+- Profile (User's Profile)
+- ATS (Check ATS Score)
+- Notification (Sending Email)
+- Application (Jop Application)
+
+**If ATS not worked, User or Candidate still can apply jobs.**
