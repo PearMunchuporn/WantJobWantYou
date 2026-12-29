@@ -42,7 +42,7 @@ This project is developed by Microservices Architecture with 6 services
 
 ### auth_db (Auth service, MySQL)
 
-#### email_otps
+#### <ins>email_otps</ins>
 
 Stores logs of sending OTP
 
@@ -57,7 +57,7 @@ Stores logs of sending OTP
 | `used_at` | DATETIME | - | When the code was used (can be empty) |
 | `created_at` | DATETIME | - | When the code was made |
 
-#### users
+#### <ins>users</ins>
 
 Stores user information of authentication
 
@@ -70,7 +70,7 @@ Stores user information of authentication
 | `email_verified` | BOOLEAN | - | Is the email confirmed by OTP |
 | `created_at` | DATETIME | - | When the account was created |
 
-#### refresh_tokens
+#### <ins>refresh_tokens</ins>
 
 Each login creates one row in `refresh_tokens`. Only the token's hash is stored, and logout revokes it.
 
@@ -86,7 +86,7 @@ Each login creates one row in `refresh_tokens`. Only the token's hash is stored,
 | `created_at` | DATETIME |- | When the user logged in |
 
 
-#### sso_accounts
+#### <ins>sso_accounts</ins>
 
 Stores user who log in with Google Email
 
@@ -99,7 +99,7 @@ Stores user who log in with Google Email
 | `email` | VARCHAR(255) | -| Google email |
 | `created_at` | DATETIME | -| When the account was linked |
 
-#### terms_agreements
+#### <ins>terms_agreements</ins>
 
 Stores version of terms and agreements and logs accepted by users
 
@@ -110,7 +110,7 @@ Stores version of terms and agreements and logs accepted by users
 | `version` | VARCHAR(20) | - | Terms version |
 | `agreed_at` | DATETIME |-  | When the user agreed |
 
-#### pending_emails
+#### <ins>pending_emails</ins>
 
 Stores a new email temporarily while wating verification. If a new email successfully verified, The row will be deleted.
 
@@ -119,7 +119,7 @@ Stores a new email temporarily while wating verification. If a new email success
 | `user_id` | INT | PK, FK ➡️ `users.id` | The user who is changing their email |
 | `email` | VARCHAR(255) | - | New email waiting for a code |
 
-#### pending_work_emails
+#### <ins>pending_work_emails</ins>
 
 Stores a working email temporarily while wating verification. If  a working email successfully verified, The row will be deleted.
 
