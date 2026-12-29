@@ -35,5 +35,95 @@ This project is developed by Microservices Architecture with 6 services
 
 ## Database
 
-- Auth (Authentication)
+- Auth (Authentication) 6 Databases
+- Job 6 Databases
+- Application 6 Databases
+- Profile 6 Databases
 
+### auth_db (Auth service, MySQL)
+
+#### email_otps
+
+Stores logs of sending OTP
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| `id` | INT | PK | Row id |
+| `user_id` | INT | FK ➡️ `users.id` | User identification |
+| `purpose` | VARCHAR(20) | - |   Purpose for sending OTP `register` , `reset_password`, `change_email` |
+| `code_hash` | VARCHAR(64) | - | The 6-digit code, saved as a hash |
+| `expires_at` | DATETIME | - | When the OTP expire |
+| `attempts` | INT | - | Number of tries |
+| `used_at` | DATETIME | - | When the code was used (can be empty) |
+| `created_at` | DATETIME | - | When the code was made |
+
+#### users
+
+Stores user information of authentication
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| `id` | INT | PK | User id |
+| `email` | VARCHAR(255) | Unique | Login email |
+| `password_hash` | VARCHAR(255) | | Password in encrypt format that can be empty if the account was made with Google |
+| `role` | VARCHAR(20) | | `candidate` |
+| `email_verified` | BOOLEAN | - | Is the email confirmed by OTP |
+| `created_at` | DATETIME | - | When the account was created |
+
+#### refresh_tokens
+
+Each login creates one row in `refresh_tokens`. Only the token's hash is stored, and logout revokes it.
+
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| `id` | INT | PK | Row id |
+| `user_id` | INT | FK ➡️ `users.id` | The user who logged in |
+| `token_hash` | VARCHAR(64) | Unique | Hash of the token, the token itself is never saved |
+| `expires_at` | DATETIME | - | When the login expire **(30 Days if ✓ Remember Me) and 24 Hours If unchecked**  |
+| `revoked_at` | DATETIME | -| When the login was cancelled or logout, can be empty |
+| `user_agent` | VARCHAR(255) | -| Browser and device |
+| `created_at` | DATETIME |- | When the user logged in |
+
+
+#### sso_accounts
+
+Stores user who log in with Google Email
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| `id` | INT | PK | Row id |
+| `user_id` | INT | FK ➡️ `users.id` | User Identification |
+| `provider` | VARCHAR(20) | - | `google` |
+| `provider_id` | VARCHAR(255) |- | Google's id for the user, unique together with `provider` |
+| `email` | VARCHAR(255) | -| Google email |
+| `created_at` | DATETIME | -| When the account was linked |
+
+#### terms_agreements
+
+Stores version of terms and agreements and logs accepted by users
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| `id` | INT | PK | Row id |
+| `user_id` | INT | FK ➡️ `users.id` | The user who accepted terms |
+| `version` | VARCHAR(20) | - | Terms version |
+| `agreed_at` | DATETIME |-  | When the user agreed |
+
+#### pending_emails
+
+Stores a new email temporarily while wating verification. If a new email successfully verified, The row will be deleted.
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| `user_id` | INT | PK, FK ➡️ `users.id` | The user who is changing their email |
+| `email` | VARCHAR(255) | - | New email waiting for a code |
+
+#### pending_work_emails
+
+Stores a working email temporarily while wating verification. If  a working email successfully verified, The row will be deleted.
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| `user_id` | INT | PK, FK ➡️ `users.id` | Who is verifying a work email |
+| `email` | VARCHAR(255) | - | Work email waiting for a code |
