@@ -257,3 +257,125 @@ Logs of applicant answered company's questions
 | answer | JSON | - | List of the chosen answers |
 
 <hr>
+
+
+### 🛢️ profile_db (Profile service, MySQL)
+
+Every `user_id` here is an id from auth_db, not a foreign key.
+
+#### <ins>profiles</ins>
+
+Stores user's data
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| user_id | INT | PK | Whose profile |
+| full_name | VARCHAR(302) | - | First, middle and last name together |
+| phone | VARCHAR(30) | - | Phone number |
+| first_name | VARCHAR(100) | - | First name |
+| middle_name | VARCHAR(100) | - | Middle name that can be empty |
+| last_name | VARCHAR(100) | - | Last name |
+| country | VARCHAR(2) | - | 2-letter country code |
+| phone_country | VARCHAR(2) | - | Country of the phone code |
+
+#### <ins>resumes</ins>
+
+Store logs of resume 
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| id | INT | PK | Resume id |
+| user_id | INT | - | Whose resume |
+| filename | VARCHAR(255) | - | Name of the uploaded file |
+| object_key | VARCHAR(255) | - | Where the PDF is in MinIO |
+| uploaded_at | DATETIME | - | When it was uploaded |
+| hidden | BOOLEAN | - | Deleted by the user, but kept because an application uses it |
+
+#### <ins>addresses </ins>
+
+Stores address data
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| user_id | INT | PK | User Identification |
+| country | VARCHAR(2) | - | 2-letter country code |
+| line | VARCHAR(200) | - | House number, street and other details |
+| province | VARCHAR(100) | - | Thai province |
+| district | VARCHAR(100) | - | Thai district |
+| subdistrict | VARCHAR(100) | - | Thai subdistrict |
+| city | VARCHAR(100) | - | City, for an address abroad |
+| state | VARCHAR(100) | - | State, for an address abroad |
+| postcode | VARCHAR(12) | - | Postcode |
+
+#### <ins>work_experiences</ins>
+
+Stores user's work experience
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| id | INT | PK | Row id |
+| user_id | INT | - | Whose work experience |
+| company | VARCHAR(100) | - | Company name |
+| title | VARCHAR(100) | - | Job title |
+| work_email | VARCHAR(254) | - | Work email that can be empty |
+| work_email_verified | BOOLEAN | - | Was the work email verified with OTP code? |
+| responsibilities | VARCHAR(1000) | - | What the user did |
+| start_date | DATE | - | Start date |
+| end_date | DATE | - | End date, empty = still works there |
+| file_name | VARCHAR(255) | - | Attached file name that can be empty |
+| file_key | VARCHAR(255) | - | Where the file is in MinIO that can be empty |
+
+#### <ins>educations</ins>
+
+Stores education data
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| id | INT | PK | Row id |
+| user_id | INT | - | Whose education |
+| school | VARCHAR(150) | - | School or university |
+| degree | VARCHAR(40) | - | Degree level (e.g. Bachelor, Master) |
+| field | VARCHAR(100) | - | Field of study (e.g. Computer Engineering, Computer Science, ..., ) |
+| graduation_year | INT | - | Year of graduation |
+| activities | VARCHAR(500) | - | Activities during study |
+| file_name | VARCHAR(255) | - | Attached file name that can be empty |
+| file_key | VARCHAR(255) | - | Where the file is in MinIO that can be empty |
+
+#### <ins>certificates</ins>
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| id | INT | PK | Row id |
+| user_id | INT | - | Whose certificate |
+| topic | VARCHAR(20) | - | professional, training or skill |
+| name | VARCHAR(150) | - | Certificate name |
+| organization | VARCHAR(150) | - | Who gave it |
+| file_name | VARCHAR(255) | - | Attached file name, can be empty |
+| file_key | VARCHAR(255) | - | Where the file is in MinIO, can be empty |
+
+#### <ins>languages</ins>
+
+Stores languages proficiency level data
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| id | INT | PK | Row id |
+| user_id | INT | - | User identification |
+| language | VARCHAR(3) | - | Short language code (e.g. EN, JP) |
+| level | VARCHAR(20) | - | Lvel of proficiency (Basic, Conversational, Fluent or Native) |
+
+#### <ins>english_tests</ins>
+
+Stores language examination data
+
+| Column | Type | Key | Description |
+| --- | --- | --- | --- |
+| id | INT | PK | Row id |
+| user_id | INT | - | User identification |
+| test | VARCHAR(10) | - | Type of examinations (IELTS, TOEIC or TOEFL) |
+| score | DECIMAL(4,1) | - | Test score |
+| test_date | DATE | - | When the test was taken |
+| file_name | VARCHAR(255) | - | Attached file name that can be empty |
+| file_key | VARCHAR(255) | - | Where the file is in MinIO that can be empty |
+
+<hr>
