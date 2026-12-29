@@ -34,6 +34,7 @@ from app.sessions import (
     start_session,
     token_response,
 )
+from app.sso import sso_names
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 bearer = HTTPBearer()
@@ -85,6 +86,9 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
     if not user:
         add_login_failure(body.email, ip)
         raise HTTPException(404, "This email is not registered. Please register first.")
+    if not user.password_hash:
+        names = sso_names(user, db)
+        raise HTTPException(400, f"This account has no password. Please continue with {names}.")
     if not verify_password(body.password, user.password_hash):
         add_login_failure(body.email, ip)
         raise HTTPException(401, "Wrong password")
