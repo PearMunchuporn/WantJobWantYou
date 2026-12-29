@@ -2,7 +2,7 @@
 
 This project is job portal and can check ATS score for applicant's resume before applying a job
 
-# Tech Stack
+## Tech Stack
 
 
 | Part | Technology | Used for |
