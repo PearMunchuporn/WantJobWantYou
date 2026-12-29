@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import JSON, DateTime, String, func, text
+from sqlalchemy import DateTime, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 from app.db import Base
 
@@ -8,8 +8,6 @@ class Profile(Base):
     user_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     full_name: Mapped[str] = mapped_column(String(302))
     phone: Mapped[str] = mapped_column(String(30), default="")
-    position: Mapped[str] = mapped_column(String(100), default="")
-    skills: Mapped[list] = mapped_column(JSON, default=list)
     first_name: Mapped[str] = mapped_column(String(100), default="", server_default="")
     middle_name: Mapped[str] = mapped_column(String(100), default="", server_default="")
     last_name: Mapped[str] = mapped_column(String(100), default="", server_default="")

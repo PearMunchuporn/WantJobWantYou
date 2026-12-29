@@ -21,6 +21,7 @@ DATA = HOME / "data"
 WINDOWS = os.name == "nt"
 BIN = PROGRAMS / "Library" / "bin" if WINDOWS else PROGRAMS / "bin"
 EXE = ".exe" if WINDOWS else ""
+MINIO_PAGE = 9001
 NAMES = ["mysql", "redis", "minio", "mongo", "mailpit"]
 PACKAGES = ["mysql-server=9.7.4", "mongodb=8.3.18", "minio-server=2025.10.15.17.29.55", "mailpit=1.35.1"]
 MAMBA_URLS = ["https://conda.anaconda.org/conda-forge/win-64/micromamba-2.10.0-1.tar.bz2"]
@@ -120,6 +121,19 @@ def is_open(port):
     return False
 
 
+def can_use(port):
+    if is_open(port):
+        return False
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            if not WINDOWS:
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            probe.bind(("127.0.0.1", port))
+        return True
+    except OSError:
+        return False
+
+
 def addresses():
     try:
         with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as probe:
@@ -172,9 +186,14 @@ def command(name, config):
     elif name == "minio":
         env["MINIO_ROOT_USER"] = config[name]["user"]
         env["MINIO_ROOT_PASSWORD"] = config[name]["password"]
-        env["MINIO_BROWSER"] = "off"
         env["MINIO_UPDATE"] = "off"
         args = ["server", str(data), "--address", f"localhost:{port}"]
+        if can_use(MINIO_PAGE):
+            env["MINIO_BROWSER"] = "on"
+            env["MINIO_BROWSER_LOGIN_ANIMATION"] = "off"
+            args += ["--console-address", f"localhost:{MINIO_PAGE}"]
+        else:
+            env["MINIO_BROWSER"] = "off"
     elif name == "mongo":
         args = ["--dbpath", str(data), "--port", str(port), "--bind_ip", ",".join(addresses()),
                 "--wiredTigerCacheSizeGB", "0.25", "--auth", "--quiet"]
@@ -370,6 +389,11 @@ def run(names, config):
         for name, process in processes.items():
             wait_open(name, config[name]["port"], process)
             print(f"{name}: ready")
+            if name == "minio":
+                if "--console-address" in process.args:
+                    print(f"minio page: http://localhost:{MINIO_PAGE}")
+                else:
+                    print(f"minio page: OFF, port {MINIO_PAGE} is used by another program. The website still works")
         print("\nKeep this window open. Press Ctrl + C to stop.")
         while processes:
             for name, process in list(processes.items()):

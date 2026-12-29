@@ -16,8 +16,6 @@ export type Info = {
 export type Profile = Info & {
   user_id: number;
   full_name: string;
-  position: string;
-  skills: string[];
 };
 
 export type User = {
