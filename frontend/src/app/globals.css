@@ -7,6 +7,11 @@
   --font-sans: var(--font-encode), Arial, sans-serif;
 }
 
+::selection {
+   color: #111111;
+  background-color:#fcf9c2;
+}
+
 body {
   background: #ffffff;
   color: #111111;
