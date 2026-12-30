@@ -38,7 +38,7 @@ This project is developed by Microservices Architecture with 6 services
 - auth_db (Authentication) 6 Databases
 - job_db 6 Databases
 - application_db 2 Databases
-- profile_db 8 Databases
+- profile_db 9 Databases
 
 <hr>
 
@@ -320,7 +320,7 @@ Stores user's work experience
 | work_email | VARCHAR(254) | - | Work email that can be empty |
 | work_email_verified | BOOLEAN | - | Was the work email verified with OTP code? |
 | responsibilities | VARCHAR(1000) | - | What the user did |
-| start_date | DATE | - | Start date |
+| start_date | DATE | - | Start date for each company|
 | end_date | DATE | - | End date, empty = still works there |
 | file_name | VARCHAR(255) | - | Attached file name that can be empty |
 | file_key | VARCHAR(255) | - | Where the file is in MinIO that can be empty |
@@ -349,9 +349,10 @@ Stores education data
 | user_id | INT | - | Whose certificate |
 | topic | VARCHAR(20) | - | professional, training or skill |
 | name | VARCHAR(150) | - | Certificate name |
-| organization | VARCHAR(150) | - | Who gave it |
+| organization | VARCHAR(150) | - | The organization who gave certificate  |
 | file_name | VARCHAR(255) | - | Attached file name, can be empty |
 | file_key | VARCHAR(255) | - | Where the file is in MinIO, can be empty |
+| issue_date | DATE | - | Month and year of issue that can be empty|
 
 #### <ins>languages</ins>
 
