@@ -29,6 +29,7 @@ export type Education = {
   graduation_year: number;
   activities: string;
   file_name: string;
+  transcript_name: string;
 };
 
 export type Topic = "professional" | "training" | "skill";
@@ -38,6 +39,7 @@ export type Certificate = {
   topic: Topic;
   name: string;
   organization: string;
+  issue_date: string | null;
   file_name: string;
 };
 
@@ -55,6 +57,15 @@ export type EnglishTest = {
   file_name: string;
 };
 
+export type LanguageTest = {
+  id: number;
+  language: string;
+  test: string;
+  level: string;
+  test_date: string;
+  file_name: string;
+};
+
 export type Background = {
   address: Address | null;
   work: Work[];
@@ -62,6 +73,7 @@ export type Background = {
   certificates: Certificate[];
   languages: Language[];
   english_tests: EnglishTest[];
+  language_tests: LanguageTest[];
 };
 
 export type Option = { value: string; label: string; flag?: string };
@@ -79,6 +91,11 @@ export type SectionKey = (typeof SECTIONS)[number]["key"];
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const UNIVERSITIES = [..."ABCDEFGHIJ"].map((letter) => `${letter.repeat(3)} University`);
 export const LEVELS = ["Basic", "Conversational", "Fluent", "Native"];
+export const TEST_LEVELS: Record<string, { test: string; levels: string[] }> = {
+  ja: { test: "JLPT", levels: ["N1", "N2", "N3", "N4", "N5"] },
+  ko: { test: "TOPIK", levels: ["Level 1", "Level 2", "Level 3", "Level 4", "Level 5", "Level 6"] },
+  zh: { test: "HSK", levels: ["Level 1", "Level 2", "Level 3", "Level 4", "Level 5", "Level 6", "Level 7", "Level 8", "Level 9"] },
+};
 export const DEGREES = [
   "High school",
   "Vocational certificate",
@@ -118,6 +135,10 @@ export function yearsBack(count: number) {
 
 export function monthYear(date: string) {
   return `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+}
+
+export function dayMonthYear(date: string) {
+  return new Date(`${date}T00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function graduationYears() {

@@ -90,7 +90,8 @@ const config: SectionConfig<Education, Form> = {
   title: "Education",
   addLabel: "Add education",
   max: 5,
-  fileLabel: "Certificate or transcript (optional)",
+  fileLabel: "Degree certificate (optional)",
+  secondFile: { path: "transcript", label: "Transcript (optional)", fileNameOf: (item) => item.transcript_name },
   empty: { school: "", other: false, degree: "", field: "", year: "", activities: "" },
   toForm: (item) => ({
     school: item.school,

@@ -9,6 +9,12 @@ import { Card, FileField, FormEnd, LinkButton, OpenFile, OutlineButton, formClas
 
 type Item = { id: number; file_name?: string };
 
+type FileBox<T> = {
+  path: string;
+  label: string;
+  fileNameOf: (item: T) => string;
+};
+
 export type FieldsProps<T, F> = {
   form: F;
   set: (changes: Partial<F>) => void;
@@ -21,6 +27,7 @@ export type SectionConfig<T extends Item, F> = {
   addLabel: string;
   max: number;
   fileLabel?: string;
+  secondFile?: FileBox<T>;
   empty: F;
   toForm: (item: T) => F;
   check: (form: F) => string;
@@ -34,6 +41,13 @@ export type SectionConfig<T extends Item, F> = {
     Form: React.ComponentType<{ item: T; onClose: () => void }>;
   };
 };
+
+function fileBoxes<T extends Item, F>(config: SectionConfig<T, F>) {
+  const boxes: FileBox<T>[] = [];
+  if (config.fileLabel) boxes.push({ path: "file", label: config.fileLabel, fileNameOf: (item) => item.file_name ?? "" });
+  if (config.secondFile) boxes.push(config.secondFile);
+  return boxes;
+}
 
 type FormProps<T extends Item, F> = {
   config: SectionConfig<T, F>;
@@ -49,11 +63,10 @@ function ItemForm<T extends Item, F>({ config, items, item, formName, onClose, o
   const markUnsaved = useUnsaved(formName);
   const [form, setForm] = useState<F>(() => (item ? config.toForm(item) : config.empty));
   const [savedId, setSavedId] = useState(item?.id);
-  const [file, setFile] = useState<File | null>(null);
-  const [keepFile, setKeepFile] = useState(true);
+  const [files, setFiles] = useState<Record<string, File | null>>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const oldFile = item?.file_name ?? "";
+  const boxes = fileBoxes(config);
 
   function changed() {
     markUnsaved(true);
@@ -73,12 +86,15 @@ function ItemForm<T extends Item, F>({ config, items, item, formName, onClose, o
         body: config.toBody(form),
       });
       setSavedId(saved.id);
-      if (file) {
-        const body = new FormData();
-        body.append("file", file);
-        await authApi(`${path}/${saved.id}/file`, { method: "PUT", body });
-      } else if (oldFile && !keepFile) {
-        await authApi(`${path}/${saved.id}/file`, { method: "DELETE" });
+      for (const box of boxes) {
+        const file = files[box.path];
+        if (file) {
+          const body = new FormData();
+          body.append("file", file);
+          await authApi(`${path}/${saved.id}/${box.path}`, { method: "PUT", body });
+        } else if (file === null && item && box.fileNameOf(item)) {
+          await authApi(`${path}/${saved.id}/${box.path}`, { method: "DELETE" });
+        }
       }
       await reload();
       onSaved(saved);
@@ -98,22 +114,23 @@ function ItemForm<T extends Item, F>({ config, items, item, formName, onClose, o
           setForm((current) => ({ ...current, ...changes }));
         }}
       />
-      {config.fileLabel && (
-        <FileField
-          label={config.fileLabel}
-          fileName={file?.name ?? (keepFile ? oldFile : "")}
-          onError={setError}
-          onFile={(picked) => {
-            changed();
-            setFile(picked);
-          }}
-          onRemove={() => {
-            changed();
-            setFile(null);
-            setKeepFile(false);
-          }}
-        />
-      )}
+      {boxes.map((box) => {
+        const file = files[box.path];
+        const setFile = (picked: File | null) => {
+          changed();
+          setFiles((current) => ({ ...current, [box.path]: picked }));
+        };
+        return (
+          <FileField
+            key={box.path}
+            label={box.label}
+            fileName={file === undefined && item ? box.fileNameOf(item) : (file?.name ?? "")}
+            onError={setError}
+            onFile={setFile}
+            onRemove={() => setFile(null)}
+          />
+        );
+      })}
       <FormEnd error={error} busy={busy} onCancel={onClose} />
     </form>
   );
@@ -126,6 +143,7 @@ export default function ItemSection<T extends Item, F>({ config, items }: { conf
   const [error, setError] = useState("");
   const formName = `${config.path}:${config.title}`;
   const full = items.length >= config.max;
+  const boxes = fileBoxes(config);
 
   function afterSave(saved: T, before?: T) {
     const code = config.code;
@@ -173,7 +191,14 @@ export default function ItemSection<T extends Item, F>({ config, items }: { conf
           <div key={item.id} className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-neutral-300 pt-3">
             <div className="min-w-0 flex-[1_1_240px] text-[15px] break-words">
               <config.Summary item={item} />
-              <OpenFile path={`/profile/${config.path}/${item.id}/file`} name={item.file_name ?? ""} />
+              {boxes.map((box) => (
+                <div key={box.path}>
+                  {boxes.length > 1 && box.fileNameOf(item) && (
+                    <p className="mt-1.5 text-sm text-neutral-600">{box.label.replace(" (optional)", "")}</p>
+                  )}
+                  <OpenFile path={`/profile/${config.path}/${item.id}/${box.path}`} name={box.fileNameOf(item)} />
+                </div>
+              ))}
             </div>
             <div>
               {config.code?.isNeeded(item) && open !== `code:${item.id}` && (

@@ -6,6 +6,11 @@ from app.work_email import check_work_email
 NEW_TOEFL_SCALE = date(2026, 1, 21)
 YEARS_BACK = 100
 YEARS_AHEAD = 6
+TEST_LEVELS = {
+    ("ja", "JLPT"): ["N1", "N2", "N3", "N4", "N5"],
+    ("ko", "TOPIK"): [f"Level {number}" for number in range(1, 7)],
+    ("zh", "HSK"): [f"Level {number}" for number in range(1, 10)],
+}
 
 def required(limit: int):
     return Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=limit)]
@@ -19,6 +24,12 @@ def check_graduation_year(value: int) -> int:
     if not first <= value <= last:
         raise ValueError(f"Graduation year must be from {first} to {last}")
     return value
+
+def check_past(value: date, name: str) -> None:
+    if value > date.today():
+        raise ValueError(f"The {name} is in the future")
+    if value.year < date.today().year - YEARS_BACK:
+        raise ValueError(f"The {name} is too old")
 
 class AddressIn(BaseModel):
     country: str = Field(pattern=r"^[A-Z]{2}$")
@@ -82,6 +93,13 @@ class CertificateIn(BaseModel):
     topic: Literal["professional", "training", "skill"]
     name: required(150)
     organization: required(150)
+    issue_date: date
+
+    @model_validator(mode="after")
+    def check_issue_date(self):
+        check_past(self.issue_date, "issue date")
+        self.issue_date = self.issue_date.replace(day=1)
+        return self
 
 class LanguageIn(BaseModel):
     language: str = Field(pattern=r"^[a-z]{2,3}$")
@@ -105,6 +123,24 @@ class EnglishTestIn(BaseModel):
             low, high, step = 0, 120, 1
         if not low <= self.score <= high or self.score % step:
             raise ValueError(f"{self.test} scores go from {low} to {high}, in steps of {step}")
+        return self
+
+class LanguageTestIn(BaseModel):
+    language: str = Field(pattern=r"^[a-z]{2,3}$")
+    test: required(50)
+    level: required(20)
+    test_date: date
+
+    @model_validator(mode="after")
+    def check_test(self):
+        if self.language == "en":
+            raise ValueError("Please add English tests under English test")
+        check_past(self.test_date, "test date")
+        levels = TEST_LEVELS.get((self.language, self.test.upper()))
+        if levels:
+            self.test = self.test.upper()
+            if self.level not in levels:
+                raise ValueError(f"{self.test} goes from {levels[0]} to {levels[-1]}. Please choose it in the test list")
         return self
 
 class FromRow(BaseModel):
@@ -141,11 +177,13 @@ class EducationOut(FileOut):
     field: str
     graduation_year: int
     activities: str
+    transcript_name: str
 
 class CertificateOut(FileOut):
     topic: str
     name: str
     organization: str
+    issue_date: date | None
 
 class LanguageOut(ItemOut):
     language: str
@@ -156,6 +194,12 @@ class EnglishTestOut(FileOut):
     score: float
     test_date: date
 
+class LanguageTestOut(FileOut):
+    language: str
+    test: str
+    level: str
+    test_date: date
+
 class BackgroundOut(BaseModel):
     address: AddressOut | None
     work: list[WorkOut]
@@ -163,3 +207,4 @@ class BackgroundOut(BaseModel):
     certificates: list[CertificateOut]
     languages: list[LanguageOut]
     english_tests: list[EnglishTestOut]
+    language_tests: list[LanguageTestOut]

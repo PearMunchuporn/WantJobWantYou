@@ -2,7 +2,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from app.background_models import Address, Certificate, Education, EnglishTest, Language, Work
+from app.background_models import Address, Certificate, Education, EnglishTest, Language, LanguageTest, Work
 from app.background_schemas import (
     AddressIn,
     AddressOut,
@@ -15,6 +15,8 @@ from app.background_schemas import (
     EnglishTestOut,
     LanguageIn,
     LanguageOut,
+    LanguageTestIn,
+    LanguageTestOut,
     WorkIn,
     WorkOut,
 )
@@ -73,13 +75,16 @@ def add_section(path: str, Model, In, Out, limit: int) -> None:
     @router.delete(f"/{path}/{{item_id}}", status_code=204, name=f"delete_{path}")
     def delete(item_id: int, user_id: int = Depends(get_user_id), db: Session = Depends(get_db)):
         item = find_item(Model, item_id, user_id, db)
-        key = getattr(item, "file_key", "")
+        keys = [getattr(item, name, "") for name in ("file_key", "transcript_key")]
         db.delete(item)
         db.commit()
-        delete_document(key)
+        for key in keys:
+            delete_document(key)
 
-def add_file_routes(path: str, Model, Out) -> None:
-    @router.put(f"/{path}/{{item_id}}/file", response_model=Out, name=f"upload_{path}_file")
+def add_file_routes(path: str, Model, Out, kind: str = "file") -> None:
+    name_column, key_column = f"{kind}_name", f"{kind}_key"
+
+    @router.put(f"/{path}/{{item_id}}/{kind}", response_model=Out, name=f"upload_{path}_{kind}")
     def upload(
         item_id: int,
         file: UploadFile,
@@ -87,31 +92,33 @@ def add_file_routes(path: str, Model, Out) -> None:
         db: Session = Depends(get_db),
     ):
         item = find_item(Model, item_id, user_id, db)
-        old_key = item.file_key
-        item.file_key = save_document(user_id, file)
-        item.file_name = (file.filename or "document")[-255:]
+        old_key = getattr(item, key_column)
+        setattr(item, key_column, save_document(user_id, file))
+        setattr(item, name_column, (file.filename or "document")[-255:])
         db.commit()
         db.refresh(item)
         delete_document(old_key)
         return item
 
-    @router.get(f"/{path}/{{item_id}}/file", name=f"open_{path}_file")
+    @router.get(f"/{path}/{{item_id}}/{kind}", name=f"open_{path}_{kind}")
     def open_file(item_id: int, user_id: int = Depends(get_user_id), db: Session = Depends(get_db)):
         item = find_item(Model, item_id, user_id, db)
-        if not item.file_key:
+        key = getattr(item, key_column)
+        if not key:
             raise HTTPException(404, "This item has no file")
-        data, media_type = read_document(item.file_key)
+        data, media_type = read_document(key)
         headers = {
-            "Content-Disposition": f"inline; filename*=UTF-8''{quote(item.file_name)}",
+            "Content-Disposition": f"inline; filename*=UTF-8''{quote(getattr(item, name_column))}",
             "X-Content-Type-Options": "nosniff",
         }
         return Response(data, media_type=media_type, headers=headers)
 
-    @router.delete(f"/{path}/{{item_id}}/file", response_model=Out, name=f"delete_{path}_file")
+    @router.delete(f"/{path}/{{item_id}}/{kind}", response_model=Out, name=f"delete_{path}_{kind}")
     def delete_file(item_id: int, user_id: int = Depends(get_user_id), db: Session = Depends(get_db)):
         item = find_item(Model, item_id, user_id, db)
-        old_key = item.file_key
-        item.file_key = item.file_name = ""
+        old_key = getattr(item, key_column)
+        setattr(item, key_column, "")
+        setattr(item, name_column, "")
         db.commit()
         db.refresh(item)
         delete_document(old_key)
@@ -121,11 +128,14 @@ add_section("work", Work, WorkIn, WorkOut, 5)
 add_section("education", Education, EducationIn, EducationOut, 5)
 add_section("certificates", Certificate, CertificateIn, CertificateOut, 10)
 add_section("languages", Language, LanguageIn, LanguageOut, 10)
-add_section("english-tests", EnglishTest, EnglishTestIn, EnglishTestOut, 3)
+add_section("english-tests", EnglishTest, EnglishTestIn, EnglishTestOut, 10)
+add_section("language-tests", LanguageTest, LanguageTestIn, LanguageTestOut, 10)
 add_file_routes("work", Work, WorkOut)
 add_file_routes("education", Education, EducationOut)
+add_file_routes("education", Education, EducationOut, "transcript")
 add_file_routes("certificates", Certificate, CertificateOut)
 add_file_routes("english-tests", EnglishTest, EnglishTestOut)
+add_file_routes("language-tests", LanguageTest, LanguageTestOut)
 
 @router.get("/background", response_model=BackgroundOut)
 def get_background(user_id: int = Depends(get_user_id), db: Session = Depends(get_db)):
@@ -138,7 +148,14 @@ def get_background(user_id: int = Depends(get_user_id), db: Session = Depends(ge
         "education": rows(Education, Education.graduation_year.desc(), Education.id),
         "certificates": rows(Certificate, Certificate.id),
         "languages": rows(Language, Language.id),
-        "english_tests": rows(EnglishTest, EnglishTest.id),
+        "english_tests": rows(EnglishTest, EnglishTest.test, EnglishTest.test_date.desc(), EnglishTest.id.desc()),
+        "language_tests": rows(
+            LanguageTest,
+            LanguageTest.language,
+            LanguageTest.test,
+            LanguageTest.test_date.desc(),
+            LanguageTest.id.desc(),
+        ),
     }
 
 @router.put("/address", response_model=AddressOut)

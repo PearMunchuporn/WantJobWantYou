@@ -41,12 +41,15 @@ class Education(ItemWithFile, Base):
     field: Mapped[str] = mapped_column(String(100), default="")
     graduation_year: Mapped[int]
     activities: Mapped[str] = mapped_column(String(500), default="")
+    transcript_name: Mapped[str] = mapped_column(String(255), default="")
+    transcript_key: Mapped[str] = mapped_column(String(255), default="")
 
 class Certificate(ItemWithFile, Base):
     __tablename__ = "certificates"
     topic: Mapped[str] = mapped_column(String(20))
     name: Mapped[str] = mapped_column(String(150))
     organization: Mapped[str] = mapped_column(String(150))
+    issue_date: Mapped[date | None] = mapped_column(Date)
 
 class Language(Item, Base):
     __tablename__ = "languages"
@@ -56,7 +59,13 @@ class Language(Item, Base):
 
 class EnglishTest(ItemWithFile, Base):
     __tablename__ = "english_tests"
-    __table_args__ = (UniqueConstraint("user_id", "test", name="uq_english_test_user"),)
     test: Mapped[str] = mapped_column(String(10))
     score: Mapped[Decimal] = mapped_column(Numeric(4, 1))
+    test_date: Mapped[date] = mapped_column(Date)
+
+class LanguageTest(ItemWithFile, Base):
+    __tablename__ = "language_tests"
+    language: Mapped[str] = mapped_column(String(3))
+    test: Mapped[str] = mapped_column(String(50))
+    level: Mapped[str] = mapped_column(String(20))
     test_date: Mapped[date] = mapped_column(Date)
