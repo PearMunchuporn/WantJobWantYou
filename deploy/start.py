@@ -66,11 +66,12 @@ def start_service(name: str) -> int:
 def main() -> None:
     load_shared_packages()
     redis = ["redis-server", "--save", "", "--appendonly", "no", "--bind", "127.0.0.1", "--maxmemory", "20mb"]
-    helpers = [subprocess.Popen(redis), subprocess.Popen(["nginx", "-c", "/srv/nginx.conf"])]
+    nginx = ["nginx", "-c", "/srv/nginx.conf"]
+    helpers = {subprocess.Popen(redis).pid: "Redis", subprocess.Popen(nginx).pid: "nginx"}
     running = {start_service(name): name for name in SERVICES}
 
     def stop(*_) -> None:
-        for pid in [*running, *(helper.pid for helper in helpers)]:
+        for pid in [*running, *helpers]:
             try:
                 os.kill(pid, signal.SIGTERM)
             except ProcessLookupError:
@@ -79,11 +80,14 @@ def main() -> None:
 
     signal.signal(signal.SIGTERM, stop)
     while True:
-        pid, _ = os.wait()
+        pid, status = os.wait()
+        code = os.waitstatus_to_exitcode(status)
+        if pid in helpers:
+            raise SystemExit(f"{helpers[pid]} stopped with exit code {code}")
         name = running.pop(pid, None)
         if name is None:
-            raise SystemExit("nginx or Redis stopped")
-        print(f"{name} stopped, starting it again in {RESTART_SECONDS} seconds")
+            continue
+        print(f"{name} stopped with exit code {code}, starting it again in {RESTART_SECONDS} seconds")
         time.sleep(RESTART_SECONDS)
         running[start_service(name)] = name
 
