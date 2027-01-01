@@ -187,7 +187,7 @@ export function FileField({ label, fileName, onFile, onRemove, onError }: {
 
   return (
     <div className="min-w-0 text-[15px]">
-      <label htmlFor={id} className="mb-1.5 block">
+      <label htmlFor={id} className="mb-1.5 block font-semibold">
         {label}
       </label>
       {fileName ? (
